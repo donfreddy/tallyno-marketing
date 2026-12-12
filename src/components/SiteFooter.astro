@@ -2,11 +2,7 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import BrandIcon from "./BrandIcon.astro";
-import { site, social, stores } from "../config";
-
-// Same rule as the store buttons: the iOS link is a placeholder until the
-// App Store id is known.
-const iosLive = !stores.ios.includes("XXXX");
+import { site, social } from "../config";
 
 const columns = [
 	{
@@ -60,25 +56,6 @@ const columns = [
 				}
 			</ul>
 
-			<p class="footer__apps">
-				<a href={stores.android} target="_blank" rel="noopener">
-					<BrandIcon name="googleplay" size={14} />
-					Google Play
-				</a>
-				{
-					iosLive ? (
-						<a href={stores.ios} target="_blank" rel="noopener">
-							<BrandIcon name="apple" size={14} />
-							App Store
-						</a>
-					) : (
-						<span>
-							<BrandIcon name="apple" size={14} />
-							Bientôt sur iOS
-						</span>
-					)
-				}
-			</p>
 
 			<p class="footer__studio">
 				Un produit <a href={site.studio.url} target="_blank" rel="noopener">{site.studio.name}</a>, Douala.
@@ -201,24 +178,6 @@ const columns = [
 
 	.footer__social a:active {
 		transform: scale(0.97);
-	}
-
-	/* Plain marks, never the stores' badges: those sit in the call to action. */
-	.footer__apps {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem 1.1rem;
-	}
-
-	.footer__apps a,
-	.footer__apps span {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-
-	.footer__apps span {
-		opacity: 0.75;
 	}
 
 	.footer__label {
