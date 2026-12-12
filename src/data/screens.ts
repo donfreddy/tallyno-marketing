@@ -24,7 +24,7 @@ export const screens = {
     ...size,
     alt: {
       fr: "Création d'une tontine dans Tallyno : la cotisation, 25 000 FCFA, et le rythme, le dernier samedi de chaque mois.",
-      en: "Creating a tontine in Tallyno: the contribution, 25,000 FCFA, and the schedule, the last Saturday of every month.",
+      en: "Creating a njangi in Tallyno: the contribution, 25,000 FCFA, and the schedule, the last Saturday of every month.",
     },
     source: "create_tontine_2_rules",
   },
@@ -42,7 +42,7 @@ export const screens = {
     ...size,
     alt: {
       fr: "Les membres d'une tontine dans Tallyno, avec un paiement en retard signalé en rouge.",
-      en: "The members of a tontine in Tallyno, with a late payment flagged in red.",
+      en: "The members of a njangi in Tallyno, with a late payment flagged in red.",
     },
     source: "tontine_members_treasurer",
   },
@@ -51,7 +51,7 @@ export const screens = {
     ...size,
     alt: {
       fr: "Le calendrier d'une tontine dans Tallyno : les tours remis, le tour en cours et les suivants, avec leur date.",
-      en: "A tontine's calendar in Tallyno: the rounds paid out, the current round and the next ones, with their dates.",
+      en: "A njangi's calendar in Tallyno: the rounds paid out, the current round and the next ones, with their dates.",
     },
     source: "tontine_calendar_member",
   },

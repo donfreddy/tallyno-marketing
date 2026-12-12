@@ -13,6 +13,7 @@ const { lang = "fr" } = Astro.props;
 /** Rules the Tallyno engine enforces (tallyno-api/TONTINE.md), in a few words each. */
 const copy = ({
 	fr: {
+		id: "tontine",
 		title: "Les règles de ta tontine, appliquées par l'app.",
 		lead: "Pas par la mémoire du trésorier.",
 		calendar: "Calendrier",
@@ -28,7 +29,8 @@ const copy = ({
 		],
 	},
 	en: {
-		title: "Your tontine's rules, applied by the app.",
+		id: "njangi",
+		title: "Your njangi's rules, applied by the app.",
 		lead: "Not by the treasurer's memory.",
 		calendar: "Calendar",
 		left: [
@@ -47,7 +49,7 @@ const copy = ({
 const columns = [copy.left, copy.right];
 ---
 
-<section id="tontine" class="section features" aria-labelledby="features-title">
+<section id={copy.id} class="section features" aria-labelledby="features-title">
 	<div class="frame">
 		<h2 id="features-title" class="section-title reveal">{copy.title}</h2>
 		<p class="section-lead reveal">{copy.lead}</p>
