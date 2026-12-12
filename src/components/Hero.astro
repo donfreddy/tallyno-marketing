@@ -13,7 +13,8 @@ const promises = ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money
 		<div class="hero__text">
 			<h1 id="hero-title">
 				<span class="hero__kicker">L'app pour gérer ta tontine et tes dépenses partagées</span>
-				Ta tontine tourne. Tallyno tient les comptes.
+				<span class="hero__line">Ta tontine tourne.</span>
+				<span class="hero__line">Tallyno tient les comptes.</span>
 			</h1>
 			<p class="hero__lead">
 				Chacun paie par Mobile Money, comme d'habitude. Tallyno note qui a payé. L'argent ne passe jamais par nous.
@@ -175,6 +176,21 @@ const promises = ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money
 		.hero {
 			--ring-w: min(30rem, 42cqw);
 			--bleed: max(0px, max(0px, (100cqw - var(--max)) / 2) + var(--gutter) + var(--ring-w) / 2 - 22cqw);
+		}
+
+		/* One sentence per line: the size follows the text column so the
+		   longer sentence (about 11.7em) always fits on its line. */
+		.hero__text {
+			container-type: inline-size;
+		}
+
+		h1 {
+			font-size: min(var(--fs-display), 8.2cqi);
+		}
+
+		.hero__line {
+			display: block;
+			white-space: nowrap;
 		}
 
 		.hero__grid {
