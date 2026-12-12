@@ -1,6 +1,34 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/join/:token+", "destination": "/join/index.html" }],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "lang", "value": { "eq": "en" } }],
+      "destination": "/en/",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept-language", "value": { "pre": "en" } }],
+      "missing": [{ "type": "cookie", "key": "lang" }],
+      "destination": "/en/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/join/:token+",
+      "has": [{ "type": "cookie", "key": "lang", "value": { "eq": "en" } }],
+      "destination": "/en/join/index.html"
+    },
+    {
+      "source": "/join/:token+",
+      "has": [{ "type": "header", "key": "accept-language", "value": { "pre": "en" } }],
+      "missing": [{ "type": "cookie", "key": "lang" }],
+      "destination": "/en/join/index.html"
+    },
+    { "source": "/join/:token+", "destination": "/join/index.html" }
+  ],
   "headers": [
     {
       "source": "/.well-known/apple-app-site-association",
