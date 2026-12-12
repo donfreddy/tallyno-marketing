@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { lang = "fr" } = Astro.props;
-const host = new URL(site.url).host;
+const host = new URL(site.appUrl).host;
 
 const copy = {
 	fr: {

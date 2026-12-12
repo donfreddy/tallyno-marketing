@@ -12,6 +12,8 @@
 export const site = {
   name: "Tallyno",
   url: "https://tallyno.com",
+  // tallyno-web (private recap pages at /s/:token) lives on its own host.
+  appUrl: "https://app.tallyno.com",
   email: "contact@tallyno.com",
   studio: { name: "Lehmora Labs", url: "https://lehmora.com" },
 } as const;
