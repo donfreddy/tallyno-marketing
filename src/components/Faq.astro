@@ -17,7 +17,7 @@ const copy = {
 				a: "Non, jamais. Tu paies la personne qui reçoit, ou ton trésorier, avec ton Mobile Money habituel. Tallyno enregistre le paiement, rien d'autre.",
 			},
 			{
-				q: "Comment je paie ma cotisation ?",
+				q: "Comment je paie ma part ?",
 				a: "Comme d'habitude, par MTN MoMo ou Orange Money. Tu le déclares dans Tallyno, le bénéficiaire confirme quand il a reçu.",
 			},
 			{
@@ -26,7 +26,13 @@ const copy = {
 			},
 			{
 				q: "Tout le monde doit-il avoir l'app ?",
-				a: "Non. Avec un trésorier, il note les cotisations des membres sans l'app. Pour une dépense, chacun voit sa part depuis le lien du récap.",
+				a: "Non. Avec un trésorier, il note les versements des membres sans l'app. Pour une dépense, chacun voit sa part depuis le lien du récap.",
+			},
+			{
+				// A cotisation is a common fund with no rounds (COLLECT, planned in
+				// tallyno-api): visitors look for it, so say plainly it is coming.
+				q: "Et pour une cotisation ?",
+				a: "Une caisse commune où chacun verse pour un deuil, un mariage ou l'association, sans tour : elle arrive bientôt dans Tallyno. Pour l'instant, l'app gère les tontines et les dépenses partagées.",
 			},
 			{
 				q: "C'est gratuit ?",
@@ -50,7 +56,7 @@ const copy = {
 				a: "No, never. You pay the person receiving, or your treasurer, with your usual Mobile Money. Tallyno records the payment, nothing else.",
 			},
 			{
-				q: "How do I pay my contribution?",
+				q: "How do I pay my share?",
 				a: "As usual, by MTN MoMo or Orange Money. You declare it in Tallyno, and the beneficiary confirms once they have received it.",
 			},
 			{
@@ -59,7 +65,11 @@ const copy = {
 			},
 			{
 				q: "Does everyone need the app?",
-				a: "No. With a treasurer, they record the contributions of members without the app. For an expense, everyone sees their share from the recap link.",
+				a: "No. With a treasurer, they record the payments of members without the app. For an expense, everyone sees their share from the recap link.",
+			},
+			{
+				q: "What about a group contribution?",
+				a: "A common fund everyone pays into for a funeral, a wedding or the association, with no rounds: it is coming soon to Tallyno. For now, the app handles njangis and shared expenses.",
 			},
 			{
 				q: "Is it free?",
