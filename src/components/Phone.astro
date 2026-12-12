@@ -1,14 +1,16 @@
 ---
 import type { Screen } from "../data/screens";
+import type { Lang } from "../i18n";
 
 interface Props {
 	screen: Screen;
+	lang?: Lang;
 	eager?: boolean;
 	/** The app bar above the screenshot: what the screen is about. */
 	title?: string;
 }
 
-const { screen, eager = false, title } = Astro.props;
+const { screen, lang = "fr", eager = false, title } = Astro.props;
 ---
 
 <div class="phone">
@@ -23,7 +25,7 @@ const { screen, eager = false, title } = Astro.props;
 			src={screen.src}
 			width={screen.width}
 			height={screen.height}
-			alt={screen.alt}
+			alt={screen.alt[lang]}
 			loading={eager ? "eager" : "lazy"}
 			decoding="async"
 		/>

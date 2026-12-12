@@ -3,39 +3,71 @@ import Phone from "./Phone.astro";
 import Icon from "./Icon.astro";
 import { screens } from "../data/screens";
 import { site } from "../config";
+import { formatAmount, type Lang } from "../i18n";
 
-const uses = ["Sorties", "Colocation", "Voyage", "Cadeau commun", "Courses"];
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
 const host = new URL(site.url).host;
+
+const copy = {
+	fr: {
+		id: "depenses",
+		title: "Et pour les dépenses entre proches.",
+		lead: "Quelqu'un avance, Tallyno calcule les parts : à égalité, au montant exact ou en pourcentage.",
+		usesLabel: "Exemples",
+		uses: ["Sorties", "Colocation", "Voyage", "Cadeau commun", "Courses"],
+		noAppTitle: "Même sans l'app.",
+		noAppText: "Partage le récap sur WhatsApp : chacun ouvre le lien et voit sa part.",
+		app: "Sortie resto",
+		group: "Sortie resto, samedi soir",
+		share: "Ta part",
+		to: "à rembourser à Fatou",
+	},
+	en: {
+		id: "expenses",
+		title: "And for expenses with friends and family.",
+		lead: "Someone pays upfront, Tallyno works out the shares: equally, by exact amount or by percentage.",
+		usesLabel: "Examples",
+		uses: ["Nights out", "Shared flat", "Trips", "Group gifts", "Groceries"],
+		noAppTitle: "Even without the app.",
+		noAppText: "Share the recap on WhatsApp: everyone opens the link and sees their share.",
+		app: "Dinner out",
+		group: "Dinner out, Saturday night",
+		share: "Your share",
+		to: "to pay back to Fatou",
+	},
+}[lang];
 ---
 
-<section id="depenses" class="section expenses" aria-labelledby="expenses-title">
+<section id={copy.id} class="section expenses" aria-labelledby="expenses-title">
 	<div class="frame expenses__grid">
 		<div class="expenses__text reveal">
-			<h2 id="expenses-title" class="section-title">Et pour les dépenses entre proches.</h2>
-			<p class="section-lead">
-				Quelqu'un avance, Tallyno calcule les parts : à égalité, au montant exact ou en pourcentage.
-			</p>
-			<ul class="uses" aria-label="Exemples">
-				{uses.map((use) => <li>{use}</li>)}
+			<h2 id="expenses-title" class="section-title">{copy.title}</h2>
+			<p class="section-lead">{copy.lead}</p>
+			<ul class="uses" aria-label={copy.usesLabel}>
+				{copy.uses.map((use) => <li>{use}</li>)}
 			</ul>
 			<p class="noapp">
 				<Icon name="share" size={20} />
-				<span><strong>Même sans l'app.</strong> Partage le récap sur WhatsApp : chacun ouvre le lien et voit sa part.</span>
+				<span><strong>{copy.noAppTitle}</strong> {copy.noAppText}</span>
 			</p>
 		</div>
 
 		<div class="expenses__visual reveal" style="--reveal-delay: 120ms">
 			<div class="expenses__phone">
-				<Phone screen={screens.balances} title="Sortie resto" />
+				<Phone screen={screens.balances} title={copy.app} lang={lang} />
 			</div>
 			<!-- Echoes the private recap page tallyno-web serves at /s/:token. -->
 			<div class="browser" aria-hidden="true">
 				<div class="browser__bar"><span>{host}/s/…</span></div>
 				<div class="browser__body">
-					<p class="browser__group">Sortie resto, samedi soir</p>
-					<p class="browser__label">Ta part</p>
-					<p class="browser__amount amount">6 000 FCFA</p>
-					<p class="browser__to">à rembourser à Fatou</p>
+					<p class="browser__group">{copy.group}</p>
+					<p class="browser__label">{copy.share}</p>
+					<p class="browser__amount amount">{formatAmount(6000, lang)} FCFA</p>
+					<p class="browser__to">{copy.to}</p>
 				</div>
 			</div>
 		</div>

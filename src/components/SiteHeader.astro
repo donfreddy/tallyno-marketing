@@ -1,31 +1,73 @@
 ---
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
+import { path, type Lang } from "../i18n";
 
-const links = [
-	{ href: "/#comment", label: "Comment ça marche" },
-	{ href: "/#tontine", label: "Tontine" },
-	{ href: "/#depenses", label: "Dépenses" },
-	{ href: "/#faq", label: "Questions" },
-];
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+const home = path("home", lang);
+
+const copy = {
+	fr: {
+		links: [
+			{ href: `${home}#comment`, label: "Comment ça marche" },
+			{ href: `${home}#tontine`, label: "Tontine" },
+			{ href: `${home}#depenses`, label: "Dépenses" },
+			{ href: `${home}#faq`, label: "Questions" },
+		],
+		home: "Tallyno, accueil",
+		nav: "Navigation principale",
+		cta: "Télécharger",
+		menuCta: "Télécharger l'app",
+		open: "Ouvrir le menu",
+		close: "Fermer le menu",
+	},
+	en: {
+		links: [
+			{ href: `${home}#how-it-works`, label: "How it works" },
+			{ href: `${home}#tontine`, label: "Tontine" },
+			{ href: `${home}#expenses`, label: "Expenses" },
+			{ href: `${home}#faq`, label: "FAQ" },
+		],
+		home: "Tallyno, home",
+		nav: "Main navigation",
+		cta: "Download",
+		menuCta: "Download the app",
+		open: "Open the menu",
+		close: "Close the menu",
+	},
+}[lang];
+
+const download = path("download", lang);
 ---
 
 <header class="header">
 	<div class="frame header__bar">
-		<a href="/" class="header__brand" aria-label="Tallyno, accueil">
+		<a href={home} class="header__brand" aria-label={copy.home}>
 			<Logo tone="light" />
 		</a>
 
-		<nav class="header__nav" aria-label="Navigation principale">
+		<nav class="header__nav" aria-label={copy.nav}>
 			<ul>
-				{links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+				{copy.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
 			</ul>
 		</nav>
 
 		<div class="header__actions">
-			<a class="header__cta" href="/telecharger/">Télécharger</a>
-			<button class="header__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
-				<span class="sr-only" data-menu-label>Ouvrir le menu</span>
+			<a class="header__cta" href={download}>{copy.cta}</a>
+			<button
+				class="header__toggle"
+				type="button"
+				aria-expanded="false"
+				aria-controls="menu"
+				data-menu-toggle
+				data-open-label={copy.open}
+				data-close-label={copy.close}
+			>
+				<span class="sr-only" data-menu-label>{copy.open}</span>
 				<Icon name="menu" class="header__icon header__icon--open" />
 				<Icon name="close" class="header__icon header__icon--close" />
 			</button>
@@ -39,14 +81,14 @@ const links = [
 	<nav aria-label="Menu">
 		<ul>
 			{
-				links.map((link, index) => (
+				copy.links.map((link, index) => (
 					<li style={`--i: ${index}`}>
 						<a href={link.href}>{link.label}</a>
 					</li>
 				))
 			}
 		</ul>
-		<a class="menu__cta" href="/telecharger/" style={`--i: ${links.length}`}>Télécharger l'app</a>
+		<a class="menu__cta" href={download} style={`--i: ${copy.links.length}`}>{copy.menuCta}</a>
 	</nav>
 </div>
 
@@ -58,7 +100,7 @@ const links = [
 	function setOpen(open: boolean) {
 		if (!toggle || !menu) return;
 		toggle.setAttribute("aria-expanded", String(open));
-		if (label) label.textContent = open ? "Fermer le menu" : "Ouvrir le menu";
+		if (label) label.textContent = (open ? toggle.dataset.closeLabel : toggle.dataset.openLabel) ?? "";
 		menu.classList.toggle("is-open", open);
 		menu.inert = !open;
 		document.documentElement.classList.toggle("menu-open", open);

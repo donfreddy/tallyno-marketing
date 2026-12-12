@@ -1,31 +1,38 @@
 ---
 import { stores } from "../config";
+import type { Lang } from "../i18n";
 
 interface Props {
 	tone?: "dark" | "light";
+	lang?: Lang;
 }
 
-const { tone = "light" } = Astro.props;
+const { tone = "light", lang = "fr" } = Astro.props;
 
 // Until the App Store id is real, the button says so instead of leading nowhere.
 const iosLive = !stores.ios.includes("XXXX");
+
+const copy = {
+	fr: { android: "Disponible sur", ios: "Télécharger sur", soon: "Bientôt sur", appStore: "l'App Store" },
+	en: { android: "Get it on", ios: "Download on", soon: "Coming soon on", appStore: "the App Store" },
+}[lang];
 ---
 
 <!-- The script in Layout sets html[data-os]; the visitor's own store moves first. -->
 <div class:list={["stores", `stores--${tone}`]}>
 	<a class="store store--android" href={stores.android} data-store="android">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.6L21 12.6c.4-.2.4-.9 0-1.1L4.9 2.2c-.4-.2-.9.1-.9.6Z" /></svg>
-		<span><small>Disponible sur</small>Google Play</span>
+		<span><small>{copy.android}</small>Google Play</span>
 	</a>
 	{iosLive ? (
 	<a class="store store--ios" href={stores.ios} data-store="ios">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3ZM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" /></svg>
-		<span><small>Télécharger sur</small>l'App Store</span>
+		<span><small>{copy.ios}</small>{copy.appStore}</span>
 	</a>
 	) : (
 	<span class="store store--ios store--soon" data-store="ios">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3ZM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" /></svg>
-		<span><small>Bientôt sur</small>l'App Store</span>
+		<span><small>{copy.soon}</small>{copy.appStore}</span>
 	</span>
 	)}
 </div>

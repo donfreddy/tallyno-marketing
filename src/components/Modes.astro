@@ -4,17 +4,49 @@
  * pays the beneficiary (DIRECT_P2P), or a treasurer collects and hands the
  * pot over (MAMBO). Drawn, so the difference reads at a glance.
  */
+import type { Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
 const members = [30, 70, 110];
+
+const copy = {
+	fr: {
+		title: "Avec ou sans trésorier, ça marche.",
+		lead: "Tallyno suit ta tontine comme elle fonctionne déjà.",
+		directLabel: "Trois membres paient chacun le bénéficiaire directement.",
+		directTitle: "Chacun paie le bénéficiaire",
+		directText: "Tu déclares ton paiement, Esther confirme.",
+		treasurerLabel: "Trois membres paient le trésorier, qui remet le pot au bénéficiaire.",
+		treasurer: "Trésorier",
+		treasurerTitle: "Le trésorier collecte",
+		treasurerText: "Il note chaque cotisation, même celles des membres sans l'app.",
+	},
+	en: {
+		title: "With or without a treasurer, it works.",
+		lead: "Tallyno follows your tontine the way it already runs.",
+		directLabel: "Three members each pay the beneficiary directly.",
+		directTitle: "Everyone pays the beneficiary",
+		directText: "You declare your payment, Esther confirms.",
+		treasurerLabel: "Three members pay the treasurer, who hands the pot to the beneficiary.",
+		treasurer: "Treasurer",
+		treasurerTitle: "The treasurer collects",
+		treasurerText: "They record every contribution, even for members without the app.",
+	},
+}[lang];
 ---
 
 <section class="section modes" aria-labelledby="modes-title">
 	<div class="frame">
-		<h2 id="modes-title" class="section-title reveal">Avec ou sans trésorier, ça marche.</h2>
-		<p class="section-lead reveal">Tallyno suit ta tontine comme elle fonctionne déjà.</p>
+		<h2 id="modes-title" class="section-title reveal">{copy.title}</h2>
+		<p class="section-lead reveal">{copy.lead}</p>
 
 		<div class="modes__grid">
 			<figure class="mode reveal">
-				<svg viewBox="0 0 280 140" role="img" aria-label="Trois membres paient chacun le bénéficiaire directement.">
+				<svg viewBox="0 0 280 140" role="img" aria-label={copy.directLabel}>
 					<defs>
 						<marker id="tip-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 							<path d="M0 0 10 5 0 10z" class="tip" />
@@ -34,13 +66,13 @@ const members = [30, 70, 110];
 					<text x="238" y="112" class="caption">Esther</text>
 				</svg>
 				<figcaption>
-					<strong>Chacun paie le bénéficiaire</strong>
-					Tu déclares ton paiement, Esther confirme.
+					<strong>{copy.directTitle}</strong>
+					{copy.directText}
 				</figcaption>
 			</figure>
 
 			<figure class="mode reveal" style="--reveal-delay: 120ms">
-				<svg viewBox="0 0 280 140" role="img" aria-label="Trois membres paient le trésorier, qui remet le pot au bénéficiaire.">
+				<svg viewBox="0 0 280 140" role="img" aria-label={copy.treasurerLabel}>
 					<defs>
 						<marker id="tip-mambo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
 							<path d="M0 0 10 5 0 10z" class="tip" />
@@ -58,14 +90,14 @@ const members = [30, 70, 110];
 					}
 					<circle cx="138" cy="70" r="20" class="node node--treasurer" />
 					<text x="138" y="75" class="label label--main">T</text>
-					<text x="138" y="110" class="caption">Trésorier</text>
+					<text x="138" y="110" class="caption">{copy.treasurer}</text>
 					<circle cx="238" cy="70" r="22" class="node node--main" />
 					<text x="238" y="75" class="label label--main">E</text>
 					<text x="238" y="112" class="caption">Esther</text>
 				</svg>
 				<figcaption>
-					<strong>Le trésorier collecte</strong>
-					Il note chaque cotisation, même celles des membres sans l'app.
+					<strong>{copy.treasurerTitle}</strong>
+					{copy.treasurerText}
 				</figcaption>
 			</figure>
 		</div>

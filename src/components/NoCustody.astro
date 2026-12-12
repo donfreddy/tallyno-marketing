@@ -1,18 +1,44 @@
 ---
 import Icon from "./Icon.astro";
+import { formatAmount, type Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
 
 /** The objection that kills fintech apps here: "I'm not handing my money to an app." */
-const facts = ["Pas de compte à recharger", "Aucune commission sur tes cotisations", "Rien de bloqué chez nous"];
+const copy = {
+	fr: {
+		title: "Ton argent ne passe pas par nous.",
+		lead: "Tu paies la personne qui reçoit, ou ton trésorier. Nous, on tient le registre.",
+		facts: ["Pas de compte à recharger", "Aucune commission sur tes cotisations", "Rien de bloqué chez nous"],
+		label: "Le membre paie le bénéficiaire directement ; Tallyno enregistre le paiement sans le recevoir.",
+		you: "Toi",
+		edge: `${formatAmount(25000, lang)} FCFA, par Mobile Money`,
+		register: "note le paiement, Esther le confirme",
+	},
+	en: {
+		title: "Your money doesn't go through us.",
+		lead: "You pay the person receiving, or your treasurer. We keep the register.",
+		facts: ["No account to top up", "No commission on your contributions", "Nothing held by us"],
+		label: "The member pays the beneficiary directly; Tallyno records the payment without receiving it.",
+		you: "You",
+		edge: `${formatAmount(25000, lang)} FCFA, by Mobile Money`,
+		register: "records the payment, Esther confirms it",
+	},
+}[lang];
 ---
 
 <section class="section custody" aria-labelledby="custody-title">
 	<div class="frame custody__grid">
 		<div class="reveal">
-			<h2 id="custody-title" class="section-title">Ton argent ne passe pas par nous.</h2>
-			<p class="custody__lead">Tu paies la personne qui reçoit, ou ton trésorier. Nous, on tient le registre.</p>
+			<h2 id="custody-title" class="section-title">{copy.title}</h2>
+			<p class="custody__lead">{copy.lead}</p>
 			<ul class="facts">
 				{
-					facts.map((fact) => (
+					copy.facts.map((fact) => (
 						<li>
 							<Icon name="check" size={20} />
 							{fact}
@@ -22,15 +48,15 @@ const facts = ["Pas de compte à recharger", "Aucune commission sur tes cotisati
 			</ul>
 		</div>
 
-		<figure class="flow reveal" style="--reveal-delay: 120ms" aria-label="Le membre paie le bénéficiaire directement ; Tallyno enregistre le paiement sans le recevoir.">
+		<figure class="flow reveal" style="--reveal-delay: 120ms" aria-label={copy.label}>
 			<div class="flow__row">
-				<span class="flow__node">Toi</span>
-				<span class="flow__edge"><span>25 000 FCFA, par Mobile Money</span></span>
+				<span class="flow__node">{copy.you}</span>
+				<span class="flow__edge"><span>{copy.edge}</span></span>
 				<span class="flow__node">Esther</span>
 			</div>
 			<div class="flow__register">
 				<strong>Tallyno</strong>
-				<span>note le paiement, Esther le confirme</span>
+				<span>{copy.register}</span>
 			</div>
 		</figure>
 	</div>

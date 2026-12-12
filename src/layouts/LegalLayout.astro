@@ -2,29 +2,37 @@
 import Layout from "./Layout.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import type { Lang, Route } from "../i18n";
 
 interface Props {
 	title: string;
 	description: string;
 	updated: string;
+	lang?: Lang;
+	route: Route;
 }
 
-const { title, description, updated } = Astro.props;
+const { title, description, updated, lang = "fr", route } = Astro.props;
+
+const copy = {
+	fr: { skip: "Aller au contenu", updated: "Dernière mise à jour :" },
+	en: { skip: "Skip to content", updated: "Last updated:" },
+}[lang];
 ---
 
-<Layout title={`${title} | Tallyno`} description={description}>
-	<a class="skip-link" href="#contenu">Aller au contenu</a>
-	<SiteHeader />
+<Layout title={`${title} | Tallyno`} description={description} lang={lang} route={route}>
+	<a class="skip-link" href="#contenu">{copy.skip}</a>
+	<SiteHeader lang={lang} />
 	<main id="contenu" class="legal">
 		<div class="frame legal__frame">
 			<h1>{title}</h1>
-			<p class="legal__updated">Dernière mise à jour : {updated}</p>
+			<p class="legal__updated">{copy.updated} {updated}</p>
 			<div class="legal__body">
 				<slot />
 			</div>
 		</div>
 	</main>
-	<SiteFooter />
+	<SiteFooter lang={lang} route={route} />
 </Layout>
 
 <style>

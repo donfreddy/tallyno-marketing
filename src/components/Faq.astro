@@ -1,41 +1,90 @@
 ---
 import { site } from "../config";
+import { path, type Lang } from "../i18n";
 
-const faqs = [
-	{
-		q: "Tallyno garde-t-il mon argent ?",
-		a: "Non, jamais. Tu paies la personne qui reçoit, ou ton trésorier, avec ton Mobile Money habituel. Tallyno enregistre le paiement, rien d'autre.",
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+
+const copy = {
+	fr: {
+		title: "Tes questions.",
+		faqs: [
+			{
+				q: "Tallyno garde-t-il mon argent ?",
+				a: "Non, jamais. Tu paies la personne qui reçoit, ou ton trésorier, avec ton Mobile Money habituel. Tallyno enregistre le paiement, rien d'autre.",
+			},
+			{
+				q: "Comment je paie ma cotisation ?",
+				a: "Comme d'habitude, par MTN MoMo ou Orange Money. Tu le déclares dans Tallyno, le bénéficiaire confirme quand il a reçu.",
+			},
+			{
+				q: "Et si quelqu'un ne paie pas ?",
+				a: "Sa part devient une dette que tout le groupe voit. Tant qu'elle n'est pas réglée, il passe après les membres à jour.",
+			},
+			{
+				q: "Tout le monde doit-il avoir l'app ?",
+				a: "Non. Avec un trésorier, il note les cotisations des membres sans l'app. Pour une dépense, chacun voit sa part depuis le lien du récap.",
+			},
+			{
+				q: "C'est gratuit ?",
+				a: "Oui. Faire tourner ta tontine et partager tes dépenses est gratuit, sans limite de membres.",
+			},
+			{
+				q: "Quelles données collectez-vous ?",
+				a: "Ton numéro, ton nom tel que tes groupes le voient, et les données de tes groupes. Aucune donnée bancaire.",
+			},
+		],
+		more: "Une autre question ?",
+		write: "Écris-nous",
+		or: ", ou lis notre",
+		privacy: "politique de confidentialité",
 	},
-	{
-		q: "Comment je paie ma cotisation ?",
-		a: "Comme d'habitude, par MTN MoMo ou Orange Money. Tu le déclares dans Tallyno, le bénéficiaire confirme quand il a reçu.",
+	en: {
+		title: "Your questions.",
+		faqs: [
+			{
+				q: "Does Tallyno hold my money?",
+				a: "No, never. You pay the person receiving, or your treasurer, with your usual Mobile Money. Tallyno records the payment, nothing else.",
+			},
+			{
+				q: "How do I pay my contribution?",
+				a: "As usual, by MTN MoMo or Orange Money. You declare it in Tallyno, and the beneficiary confirms once they have received it.",
+			},
+			{
+				q: "What if someone doesn't pay?",
+				a: "Their share becomes a debt the whole group can see. Until it is settled, they go after the members who are up to date.",
+			},
+			{
+				q: "Does everyone need the app?",
+				a: "No. With a treasurer, they record the contributions of members without the app. For an expense, everyone sees their share from the recap link.",
+			},
+			{
+				q: "Is it free?",
+				a: "Yes. Running your tontine and sharing your expenses is free, with no member limit.",
+			},
+			{
+				q: "What data do you collect?",
+				a: "Your phone number, your name as your groups see it, and your groups' data. No banking data.",
+			},
+		],
+		more: "Another question?",
+		write: "Write to us",
+		or: ", or read our",
+		privacy: "privacy policy",
 	},
-	{
-		q: "Et si quelqu'un ne paie pas ?",
-		a: "Sa part devient une dette que tout le groupe voit. Tant qu'elle n'est pas réglée, il passe après les membres à jour.",
-	},
-	{
-		q: "Tout le monde doit-il avoir l'app ?",
-		a: "Non. Avec un trésorier, il note les cotisations des membres sans l'app. Pour une dépense, chacun voit sa part depuis le lien du récap.",
-	},
-	{
-		q: "C'est gratuit ?",
-		a: "Oui. Faire tourner ta tontine et partager tes dépenses est gratuit, sans limite de membres.",
-	},
-	{
-		q: "Quelles données collectez-vous ?",
-		a: "Ton numéro, ton nom tel que tes groupes le voient, et les données de tes groupes. Aucune donnée bancaire.",
-	},
-];
+}[lang];
 ---
 
 <section id="faq" class="section faq" aria-labelledby="faq-title">
 	<div class="frame faq__grid">
-		<h2 id="faq-title" class="section-title reveal">Tes questions.</h2>
+		<h2 id="faq-title" class="section-title reveal">{copy.title}</h2>
 
 		<div class="faq__list reveal">
 			{
-				faqs.map((faq) => (
+				copy.faqs.map((faq) => (
 					<details>
 						<summary>{faq.q}</summary>
 						<p>{faq.a}</p>
@@ -43,8 +92,8 @@ const faqs = [
 				))
 			}
 			<p class="faq__more">
-				Une autre question ? <a class="link" href={`mailto:${site.email}`}>Écris-nous</a>, ou lis notre{" "}
-				<a class="link" href="/confidentialite/">politique de confidentialité</a>.
+				{copy.more} <a class="link" href={`mailto:${site.email}`}>{copy.write}</a>{copy.or}{" "}
+				<a class="link" href={path("privacy", lang)}>{copy.privacy}</a>.
 			</p>
 		</div>
 	</div>

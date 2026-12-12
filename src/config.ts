@@ -61,11 +61,3 @@ export const pricing = {
   trialDays: 90,
   foundersOffer: true,
 } as const;
-
-/** The trial as the copy says it: "les 3 premiers mois". */
-export const trialMonths = Math.round(pricing.trialDays / 30);
-
-/** French grouping with a narrow no-break space, as the app displays amounts. */
-export function formatAmount(amount: number): string {
-  return new Intl.NumberFormat("fr-FR").format(amount).replace(/\s/g, " ");
-}

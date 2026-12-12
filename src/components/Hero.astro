@@ -4,27 +4,54 @@ import StoreButtons from "./StoreButtons.astro";
 import QrCode from "./QrCode.astro";
 import Icon from "./Icon.astro";
 import { orbitRatio } from "../data/tontine-ring";
+import type { Lang } from "../i18n";
 
-const promises = ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money"];
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+
+const copy = {
+	fr: {
+		kicker: "L'app pour gérer ta tontine et tes dépenses partagées",
+		lines: ["Ta tontine tourne.", "Tallyno tient les comptes."],
+		lead: "Chacun paie par Mobile Money, comme d'habitude. Tallyno note qui a payé. L'argent ne passe jamais par nous.",
+		promises: ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money"],
+		qr: "Sur ordinateur ? Scanne pour installer l'app sur ton téléphone.",
+		caption: "Le tour d'Esther : chacun lui paie sa part, en direct.",
+	},
+	en: {
+		kicker: "The app to run your tontine and your shared expenses",
+		lines: ["Your tontine goes round.", "Tallyno keeps the books."],
+		lead: "Everyone pays by Mobile Money, as usual. Tallyno records who paid. The money never goes through us.",
+		promises: ["Free", "No member limit", "MTN MoMo and Orange Money"],
+		qr: "On a computer? Scan to install the app on your phone.",
+		caption: "Esther's round: everyone pays her their share, directly.",
+	},
+}[lang];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
 	<div class="frame hero__grid">
 		<div class="hero__text">
 			<h1 id="hero-title">
-				<span class="hero__kicker">L'app pour gérer ta tontine et tes dépenses partagées</span>
-				<span class="hero__line">Ta tontine tourne.</span>
-				<span class="hero__line">Tallyno tient les comptes.</span>
+				<span class="hero__kicker">{copy.kicker}</span>
+				{/* The space keeps the two sentences apart where they share a line (phones). */}
+				{copy.lines.map((line, index) => (
+					<>
+						{index > 0 && " "}
+						<span class="hero__line">{line}</span>
+					</>
+				))}
 			</h1>
-			<p class="hero__lead">
-				Chacun paie par Mobile Money, comme d'habitude. Tallyno note qui a payé. L'argent ne passe jamais par nous.
-			</p>
+			<p class="hero__lead">{copy.lead}</p>
 
-			<StoreButtons tone="dark" />
+			<StoreButtons tone="dark" lang={lang} />
 
 			<ul class="hero__promises">
 				{
-					promises.map((promise) => (
+					copy.promises.map((promise) => (
 						<li>
 							<Icon name="check" size={18} />
 							{promise}
@@ -34,15 +61,15 @@ const promises = ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money
 			</ul>
 
 			<div class="hero__qr">
-				<QrCode label="Sur ordinateur ? Scanne pour installer l'app sur ton téléphone." />
+				<QrCode label={copy.qr} lang={lang} />
 			</div>
 		</div>
 
 		<div class="hero__visual">
 			<div class="hero__ring" style={`--orbit-ratio: ${orbitRatio}`}>
-				<TontineRing />
+				<TontineRing lang={lang} />
 			</div>
-			<p class="hero__caption">Le tour d'Esther : chacun lui paie sa part, en direct.</p>
+			<p class="hero__caption">{copy.caption}</p>
 		</div>
 	</div>
 </section>

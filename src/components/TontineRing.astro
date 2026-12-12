@@ -1,6 +1,12 @@
 ---
-import { formatAmount } from "../config";
 import { ringGeometry } from "../data/tontine-ring";
+import { formatAmount, type Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
 
 /**
  * One tontine round, drawn as the circle members sit in. Every payment is a
@@ -47,11 +53,27 @@ const members = contributors.map((member, index) => {
 });
 const debtDelay = start + contributors.length * gap + 0.3;
 
-const label = `Exemple : le 5e tour d'une tontine de 8 membres. Six membres ont payé ${beneficiary.name} directement, ${formatAmount(received)} FCFA reçus. La part d'Hervé, ${formatAmount(share)} FCFA, est reportée au cycle suivant. Tallyno ne détient aucun fonds.`;
+const amount = (value: number) => formatAmount(value, lang);
+const copy = {
+	fr: {
+		label: `Exemple : le 5e tour d'une tontine de 8 membres. Six membres ont payé ${beneficiary.name} directement, ${amount(received)} FCFA reçus. La part d'Hervé, ${amount(share)} FCFA, est reportée au cycle suivant. Tallyno ne détient aucun fonds.`,
+		received: `Reçu par ${beneficiary.name}`,
+		held: "Chez Tallyno : 0 FCFA",
+		turn: `${beneficiary.name} reçoit ce tour`,
+		carried: `${amount(share)} reportés`,
+	},
+	en: {
+		label: `Example: round 5 of an 8-member tontine. Six members paid ${beneficiary.name} directly, ${amount(received)} FCFA received. Hervé's share, ${amount(share)} FCFA, is carried over to the next cycle. Tallyno holds no funds.`,
+		received: `Received by ${beneficiary.name}`,
+		held: "Held by Tallyno: 0 FCFA",
+		turn: `${beneficiary.name} receives this round`,
+		carried: `${amount(share)} carried over`,
+	},
+}[lang];
 ---
 
-<figure class="tontine" data-ring data-share={share} data-start={start} data-gap={gap} data-paid={members.filter((m) => m.paid).length}>
-	<svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label}>
+<figure class="tontine" data-ring data-lang={lang} data-share={share} data-start={start} data-gap={gap} data-paid={members.filter((m) => m.paid).length}>
+	<svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={copy.label}>
 		<circle class="ring__track" cx={center} cy={center} r={radius} />
 
 		{
@@ -71,16 +93,16 @@ const label = `Exemple : le 5e tour d'une tontine de 8 membres. Six membres ont 
 		<circle class="core__disc" cx={center} cy={center + 12} r="86" />
 
 		<g class="core">
-			<text class="core__label" x={center} y={center - 34} text-anchor="middle">Reçu par {beneficiary.name}</text>
-			<text class="core__amount" x={center} y={center + 6} text-anchor="middle" data-counter>{formatAmount(received)}</text>
+			<text class="core__label" x={center} y={center - 34} text-anchor="middle">{copy.received}</text>
+			<text class="core__amount" x={center} y={center + 6} text-anchor="middle" data-counter>{amount(received)}</text>
 			<text class="core__unit" x={center} y={center + 30} text-anchor="middle">FCFA</text>
-			<text class="core__held" x={center} y={center + 64} text-anchor="middle">Chez Tallyno : 0 FCFA</text>
+			<text class="core__held" x={center} y={center + 64} text-anchor="middle">{copy.held}</text>
 		</g>
 
 		<g class="node node--beneficiary">
 			<circle cx={top.x} cy={top.y} r="30" />
 			<text x={top.x} y={top.y + 7} text-anchor="middle">{beneficiary.initial}</text>
-			<text class="node__name" x={top.x} y={top.y - 42} text-anchor="middle">{beneficiary.name} reçoit ce tour</text>
+			<text class="node__name" x={top.x} y={top.y - 42} text-anchor="middle">{copy.turn}</text>
 		</g>
 
 		{
@@ -95,7 +117,7 @@ const label = `Exemple : le 5e tour d'une tontine de 8 membres. Six membres ont 
 						</g>
 					) : (
 						<text class="node__debt" x={member.x} y={member.debtY} text-anchor="middle">
-							{formatAmount(share)} reportés
+							{copy.carried}
 						</text>
 					)}
 					<text class="node__name" x={member.x} y={member.labelY} text-anchor="middle">{member.name}</text>
@@ -115,7 +137,11 @@ const label = `Exemple : le 5e tour d'une tontine de 8 membres. Six membres ont 
 		const start = Number(ring.dataset.start);
 		const gap = Number(ring.dataset.gap);
 		const paid = Number(ring.dataset.paid);
-		const format = (value: number) => new Intl.NumberFormat("fr-FR").format(value).replace(/\s/g, " ");
+		// Same grouping as formatAmount: narrow no-break space in French, commas in English.
+		const format = (value: number) =>
+			ring.dataset.lang === "en"
+				? new Intl.NumberFormat("en-US").format(value)
+				: new Intl.NumberFormat("fr-FR").format(value).replace(/\s/g, " ");
 		counter.textContent = format(0);
 		for (let index = 1; index <= paid; index++) {
 			// Each payment lands when its node turns green (60% into its 0.75s animation).

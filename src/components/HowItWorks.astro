@@ -1,39 +1,72 @@
 ---
 import Phone from "./Phone.astro";
 import { screens } from "../data/screens";
+import type { Lang } from "../i18n";
 
-const steps = [
-	{
-		title: "Crée la tontine",
-		text: "Montant, rythme, ordre des tours. Invite les membres par leur numéro.",
-		screen: screens.create,
-		app: "Nouvelle tontine",
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+
+const copy = {
+	fr: {
+		id: "comment",
+		title: "Trois étapes. Plus de cahier.",
+		steps: [
+			{
+				title: "Crée la tontine",
+				text: "Montant, rythme, ordre des tours. Invite les membres par leur numéro.",
+				app: "Nouvelle tontine",
+			},
+			{
+				title: "Chacun paie, le bénéficiaire confirme",
+				text: "Par MTN MoMo ou Orange Money, comme d'habitude. Tu déclares, il confirme.",
+				app: "Tour en cours",
+			},
+			{
+				title: "Les retards se voient",
+				text: "Une part impayée devient une dette que tout le groupe voit.",
+				app: "Membres",
+			},
+		],
 	},
-	{
-		title: "Chacun paie, le bénéficiaire confirme",
-		text: "Par MTN MoMo ou Orange Money, comme d'habitude. Tu déclares, il confirme.",
-		screen: screens.round,
-		app: "Tour en cours",
+	en: {
+		id: "how-it-works",
+		title: "Three steps. No more notebook.",
+		steps: [
+			{
+				title: "Create the tontine",
+				text: "Amount, schedule, order of the rounds. Invite members by their phone number.",
+				app: "New tontine",
+			},
+			{
+				title: "Everyone pays, the beneficiary confirms",
+				text: "By MTN MoMo or Orange Money, as usual. You declare, they confirm.",
+				app: "Current round",
+			},
+			{
+				title: "Late payments show",
+				text: "An unpaid share becomes a debt the whole group can see.",
+				app: "Members",
+			},
+		],
 	},
-	{
-		title: "Les retards se voient",
-		text: "Une part impayée devient une dette que tout le groupe voit.",
-		screen: screens.members,
-		app: "Membres",
-	},
-];
+}[lang];
+
+const stepScreens = [screens.create, screens.round, screens.members];
 ---
 
-<section id="comment" class="section how" aria-labelledby="how-title">
+<section id={copy.id} class="section how" aria-labelledby="how-title">
 	<div class="frame">
-		<h2 id="how-title" class="section-title reveal">Trois étapes. Plus de cahier.</h2>
+		<h2 id="how-title" class="section-title reveal">{copy.title}</h2>
 
 		<ol class="steps">
 			{
-				steps.map((step, index) => (
+				copy.steps.map((step, index) => (
 					<li class="step reveal" style={`--reveal-delay: ${index * 100}ms`}>
 						<div class="step__screen">
-							<Phone screen={step.screen} title={step.app} />
+							<Phone screen={stepScreens[index]} title={step.app} lang={lang} />
 						</div>
 						<div class="step__text">
 							<span class="step__num" aria-hidden="true">{index + 1}</span>

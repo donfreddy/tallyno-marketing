@@ -3,39 +3,91 @@ import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import BrandIcon from "./BrandIcon.astro";
 import { site, social } from "../config";
+import { langNames, otherLang, path, type Lang, type Route } from "../i18n";
 
-const columns = [
-	{
-		label: "Tallyno",
-		links: [
-			{ label: "Comment ça marche", href: "/#comment" },
-			{ label: "Tontine", href: "/#tontine" },
-			{ label: "Dépenses", href: "/#depenses" },
-			{ label: "Questions", href: "/#faq" },
-			{ label: "Télécharger l'app", href: "/telecharger/" },
+interface Props {
+	lang?: Lang;
+	/** The page in the other language for the switch; the home page when it has none (404). */
+	route?: Route;
+}
+
+const { lang = "fr", route = "home" } = Astro.props;
+const home = path("home", lang);
+const other = otherLang(lang);
+
+const copy = {
+	fr: {
+		home: "Tallyno, accueil",
+		desc: "Ta tontine et tes dépenses partagées, dans un seul registre. L'argent reste entre vous.",
+		question: "Une question ?",
+		on: (network: string) => `Tallyno sur ${network}`,
+		studio: ["Un produit ", ", Douala."],
+		columns: [
+			{
+				label: "Tallyno",
+				links: [
+					{ label: "Comment ça marche", href: `${home}#comment` },
+					{ label: "Tontine", href: `${home}#tontine` },
+					{ label: "Dépenses", href: `${home}#depenses` },
+					{ label: "Questions", href: `${home}#faq` },
+					{ label: "Télécharger l'app", href: path("download", lang) },
+				],
+			},
+			{
+				label: "Légal",
+				links: [
+					{ label: "Conditions d'utilisation", href: path("terms", lang) },
+					{ label: "Confidentialité", href: path("privacy", lang) },
+				],
+			},
 		],
+		rights: "Tous droits réservés.",
+		trust: "Tallyno ne détient ni ne transfère aucun fonds.",
+		switchLabel: "Read this page in English",
 	},
-	{
-		label: "Légal",
-		links: [
-			{ label: "Conditions d'utilisation", href: "/conditions/" },
-			{ label: "Confidentialité", href: "/confidentialite/" },
+	en: {
+		home: "Tallyno, home",
+		desc: "Your tontine and your shared expenses, in one register. The money stays between you.",
+		question: "Questions?",
+		on: (network: string) => `Tallyno on ${network}`,
+		studio: ["A ", " product, Douala."],
+		columns: [
+			{
+				label: "Tallyno",
+				links: [
+					{ label: "How it works", href: `${home}#how-it-works` },
+					{ label: "Tontine", href: `${home}#tontine` },
+					{ label: "Expenses", href: `${home}#expenses` },
+					{ label: "FAQ", href: `${home}#faq` },
+					{ label: "Download the app", href: path("download", lang) },
+				],
+			},
+			{
+				label: "Legal",
+				links: [
+					{ label: "Terms of use", href: path("terms", lang) },
+					{ label: "Privacy", href: path("privacy", lang) },
+				],
+			},
 		],
+		rights: "All rights reserved.",
+		trust: "Tallyno never holds or transfers any funds.",
+		switchLabel: "Lire cette page en français",
 	},
-];
+}[lang];
 ---
 
 <footer class="footer">
 	<div class="frame footer__top">
 		<div class="footer__brand">
-			<a href="/" aria-label="Tallyno, accueil">
+			<a href={home} aria-label={copy.home}>
 				<Logo tone="light" size={26} />
 			</a>
-			<p class="footer__desc">Ta tontine et tes dépenses partagées, dans un seul registre. L'argent reste entre vous.</p>
+			<p class="footer__desc">{copy.desc}</p>
 
 			<!-- The one public address: a money product shows how to reach it. -->
 			<p class="footer__contact">
-				Une question ? <a href={`mailto:${site.email}`}>{site.email}</a>
+				{copy.question} <a href={`mailto:${site.email}`}>{site.email}</a>
 			</p>
 
 			<ul class="footer__social">
@@ -46,8 +98,8 @@ const columns = [
 								href={account.url}
 								target="_blank"
 								rel="noopener"
-								aria-label={`Tallyno sur ${account.name}`}
-								title={`Tallyno sur ${account.name}`}
+								aria-label={copy.on(account.name)}
+								title={copy.on(account.name)}
 							>
 								<BrandIcon name={account.icon} />
 							</a>
@@ -56,14 +108,13 @@ const columns = [
 				}
 			</ul>
 
-
 			<p class="footer__studio">
-				Un produit <a href={site.studio.url} target="_blank" rel="noopener">{site.studio.name}</a>, Douala.
+				{copy.studio[0]}<a href={site.studio.url} target="_blank" rel="noopener">{site.studio.name}</a>{copy.studio[1]}
 			</p>
 		</div>
 
 		{
-			columns.map((column) => (
+			copy.columns.map((column) => (
 				<nav class="footer__col" aria-label={column.label}>
 					<p class="footer__label">{column.label}</p>
 					<ul>
@@ -80,14 +131,38 @@ const columns = [
 
 	<div class="frame">
 		<div class="footer__base">
-			<p>© {new Date().getFullYear()} {site.studio.name}. Tous droits réservés.</p>
-			<p class="footer__trust">
-				<Icon name="shield" size={16} />
-				Tallyno ne détient ni ne transfère aucun fonds.
-			</p>
+			<p>© {new Date().getFullYear()} {site.studio.name}. {copy.rights}</p>
+			<div class="footer__end">
+				<p class="footer__trust">
+					<Icon name="shield" size={16} />
+					{copy.trust}
+				</p>
+				<!-- A plain link, so crawlers follow it too. -->
+				<a
+					class="footer__lang"
+					href={path(route, other)}
+					hreflang={other}
+					lang={other}
+					title={copy.switchLabel}
+					data-lang-switch={other}
+				>
+					<Icon name="globe" size={16} />
+					{langNames[other]}
+				</a>
+			</div>
 		</div>
 	</div>
 </footer>
+
+<script>
+	// A language picked by hand wins over the browser's: vercel.json reads
+	// this cookie before redirecting / by Accept-Language.
+	document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]").forEach((link) => {
+		link.addEventListener("click", () => {
+			document.cookie = `lang=${link.dataset.langSwitch}; path=/; max-age=31536000; samesite=lax`;
+		});
+	});
+</script>
 
 <style>
 	.footer {
@@ -205,11 +280,25 @@ const columns = [
 		margin: 0;
 	}
 
-	.footer__trust {
+	.footer__end {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.5rem;
+	}
+
+	.footer__trust,
+	.footer__lang {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.5rem;
 		color: var(--color-petrol-100);
+	}
+
+	.footer__lang:hover {
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	@media (min-width: 56rem) {

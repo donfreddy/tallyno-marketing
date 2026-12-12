@@ -1,33 +1,73 @@
 ---
+import { formatAmount, type Lang } from "../i18n";
+
 /**
  * What every tontine member recognises, then what replaces it: shown, not
  * told. Left, the treasurer's notebook, the Mobile Money screenshot and the
  * late voice note; right, one register the whole group reads.
  */
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+const amount = (value: number) => formatAmount(value, lang);
+
+const copy = {
+	fr: {
+		title: "Fini le cahier, les captures et les vocaux.",
+		beforeLabel: "Avant : un cahier raturé, une capture Mobile Money perdue, un vocal de 23 h.",
+		before: "Avant",
+		paid: "payé ?",
+		sms: `Transfert de ${amount(25000)} FCFA effectué.`,
+		smsAge: "Capture envoyée il y a 3 semaines",
+		afterLabel: "Avec Tallyno : le tour d'Esther, qui a payé, qui doit confirmer, qui doit encore payer.",
+		after: "Avec Tallyno",
+		head: "Tour 5 sur 8 • le pot va à Esther",
+		of: `reçus sur ${amount(100000)} FCFA`,
+		states: { settled: "Reçu", pending: "À confirmer", todo: "À payer" },
+		caption: "Un seul registre. Tout le groupe le voit, personne ne le réécrit.",
+	},
+	en: {
+		title: "No more notebook, screenshots and voice notes.",
+		beforeLabel: "Before: a crossed-out notebook, a lost Mobile Money screenshot, a voice note at 11 pm.",
+		before: "Before",
+		paid: "paid?",
+		sms: `Transfer of ${amount(25000)} FCFA completed.`,
+		smsAge: "Screenshot sent 3 weeks ago",
+		afterLabel: "With Tallyno: Esther's round, who has paid, who has to confirm, who still has to pay.",
+		after: "With Tallyno",
+		head: "Round 5 of 8 • the pot goes to Esther",
+		of: `received of ${amount(100000)} FCFA`,
+		states: { settled: "Received", pending: "To confirm", todo: "To pay" },
+		caption: "One register. The whole group sees it, nobody rewrites it.",
+	},
+}[lang];
+
 const rows = [
-	{ name: "Aïcha", initials: "AÏ", state: "Reçu", tone: "settled" },
-	{ name: "Brice", initials: "BR", state: "Reçu", tone: "settled" },
-	{ name: "Carine", initials: "CA", state: "À confirmer", tone: "pending" },
-	{ name: "Hervé", initials: "HE", state: "À payer", tone: "todo" },
-];
+	{ name: "Aïcha", initials: "AÏ", tone: "settled" },
+	{ name: "Brice", initials: "BR", tone: "settled" },
+	{ name: "Carine", initials: "CA", tone: "pending" },
+	{ name: "Hervé", initials: "HE", tone: "todo" },
+] as const;
 ---
 
 <section class="section ba" aria-labelledby="ba-title">
 	<div class="frame">
-		<h2 id="ba-title" class="section-title reveal">Fini le cahier, les captures et les vocaux.</h2>
+		<h2 id="ba-title" class="section-title reveal">{copy.title}</h2>
 
 		<div class="ba__grid">
-			<figure class="ba__before reveal" aria-label="Avant : un cahier raturé, une capture Mobile Money perdue, un vocal de 23 h.">
-				<span class="ba__tag">Avant</span>
+			<figure class="ba__before reveal" aria-label={copy.beforeLabel}>
+				<span class="ba__tag">{copy.before}</span>
 				<div class="mess" aria-hidden="true">
 					<div class="mess__item mess__book">
-						<span>Aïcha <s>25 000</s> 25 000 ✓</span>
-						<span>Brice 25 000 ✓</span>
-						<span>Carine <b>payé ?</b></span>
+						<span>Aïcha <s>{amount(25000)}</s> {amount(25000)} ✓</span>
+						<span>Brice {amount(25000)} ✓</span>
+						<span>Carine <b>{copy.paid}</b></span>
 					</div>
 					<div class="mess__item mess__sms">
-						<span>Transfert de 25 000 FCFA effectué.</span>
-						<small>Capture envoyée il y a 3 semaines</small>
+						<span>{copy.sms}</span>
+						<small>{copy.smsAge}</small>
 					</div>
 					<div class="mess__item mess__voice">
 						<span class="mess__play"></span>
@@ -39,12 +79,12 @@ const rows = [
 
 			<span class="ba__arrow" aria-hidden="true"></span>
 
-			<figure class="ba__after reveal" style="--reveal-delay: 120ms" aria-label="Avec Tallyno : le tour d'Esther, qui a payé, qui doit confirmer, qui doit encore payer.">
-				<span class="ba__tag ba__tag--after">Avec Tallyno</span>
+			<figure class="ba__after reveal" style="--reveal-delay: 120ms" aria-label={copy.afterLabel}>
+				<span class="ba__tag ba__tag--after">{copy.after}</span>
 				<div class="board" aria-hidden="true">
-					<p class="board__head">Tour 5 sur 8 • le pot va à Esther</p>
-					<p class="board__amount amount">50 000 FCFA</p>
-					<p class="board__sub">reçus sur 100 000 FCFA</p>
+					<p class="board__head">{copy.head}</p>
+					<p class="board__amount amount">{amount(50000)} FCFA</p>
+					<p class="board__sub">{copy.of}</p>
 					<div class="board__bar">
 						<span class="is-settled"></span><span class="is-settled"></span><span class="is-pending"></span><span></span>
 					</div>
@@ -54,13 +94,13 @@ const rows = [
 								<li>
 									<span class="board__avatar">{row.initials}</span>
 									<span class="board__name">{row.name}</span>
-									<span class:list={["board__state", `board__state--${row.tone}`]}>{row.state}</span>
+									<span class:list={["board__state", `board__state--${row.tone}`]}>{copy.states[row.tone]}</span>
 								</li>
 							))
 						}
 					</ul>
 				</div>
-				<figcaption>Un seul registre. Tout le groupe le voit, personne ne le réécrit.</figcaption>
+				<figcaption>{copy.caption}</figcaption>
 			</figure>
 		</div>
 	</div>

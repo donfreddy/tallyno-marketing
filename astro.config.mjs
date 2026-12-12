@@ -16,7 +16,11 @@ export default defineConfig({
     "/pricing": "/",
   },
   integrations: [
-    sitemap({ filter: (page) => !page.includes("/telecharger/") && !page.includes("/join/") }),
+    // Store hand-offs, invite pages and the English 404 stay out. Both
+    // languages are linked by hreflang in each page's head.
+    sitemap({
+      filter: (page) => !["/telecharger/", "/download/", "/join/", "/404/"].some((part) => page.includes(part)),
+    }),
   ],
   vite: {
     plugins: [tailwindcss()],

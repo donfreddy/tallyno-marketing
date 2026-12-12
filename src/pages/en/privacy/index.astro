@@ -1,0 +1,151 @@
+---
+import LegalLayout from "../../../layouts/LegalLayout.astro";
+import { site } from "../../../config";
+
+/*
+ * English version of /confidentialite/: same clauses, same order. Change both
+ * together. The claims and what they were checked against are listed at the
+ * top of the French page.
+ */
+const mail = `mailto:${site.email}`;
+---
+
+<LegalLayout
+	title="Privacy policy"
+	description="What data Tallyno collects, why, who it is shared with, how long it is kept and how to delete your account."
+	updated="16 November 2026"
+	lang="en"
+	route="privacy"
+>
+	<h2>1. Who we are</h2>
+	<p>
+		Tallyno is published by {site.studio.name}, in Douala (Cameroon). This policy explains what data we collect when you
+		use the app or the website, why, and what your rights are.
+	</p>
+
+	<h2>2. The data we collect</h2>
+	<ul>
+		<li><strong>Your phone number</strong>: it identifies your account. You sign in with a code received by SMS.</li>
+		<li><strong>Your first name or nickname</strong>: it is visible to the members of your groups.</li>
+		<li>
+			<strong>Your groups' data</strong>: group names, members, expenses, contributions, repayments, confirmations,
+			balances, fines, order of the rounds and the draw.
+		</li>
+		<li><strong>Your Mobile Money numbers</strong>, if you add some to get paid: the operator and the number.</li>
+		<li>
+			<strong>A tontine's contract of honour</strong>, if you accept it: the date, the version of the text accepted and
+			the confirmation by SMS code.
+		</li>
+		<li>
+			<strong>Your signed-in devices</strong>: a device identifier, its name (for example "iPhone 14"), the sign-in date
+			and the last activity, to show you your devices and let you sign them out.
+		</li>
+		<li><strong>An identifier for notifications</strong>, if you allow them.</li>
+		<li>
+			<strong>Referrals</strong>: your code, the person who brought you in and how (invitation link, number added to a
+			group or code), and the credits earned.
+		</li>
+		<li><strong>Pass payments</strong>, when you buy one: the amount, the status and the payment reference.</li>
+		<li>
+			<strong>Usage data</strong>: the screens viewed and the actions taken, to understand what works and fix what does
+			not.
+		</li>
+	</ul>
+
+	<h3>People who don't have Tallyno</h3>
+	<p>
+		When you add someone who doesn't have the app to a group, you give us their name and number. We send them an SMS to
+		tell them they have been added and to invite them. This person can write to us to have their data removed.
+	</p>
+
+	<h3>Your contacts</h3>
+	<p>
+		If you choose to add a member from your contacts, the app reads your contacts on your phone. To show you which of
+		them already use Tallyno, it sends their numbers to our servers, which compare them with existing accounts and do
+		not keep them. Your contacts' names never leave your phone. This access is only requested if you use this feature,
+		and you can refuse it.
+	</p>
+
+	<h3>What we don't collect</h3>
+	<p>
+		We collect <strong>no banking data</strong>, nor your Mobile Money PIN, nor your location. Contributions and
+		repayments are made directly between members, outside Tallyno. When you pay for a Pass, you do so on our payment
+		provider's page: Tallyno never sees your Mobile Money credentials.
+	</p>
+
+	<h2>3. Why we use it</h2>
+	<ul>
+		<li>To run the app: groups, expenses, tontines, history, contract of honour.</li>
+		<li>
+			To send you notifications about your groups: in the app and as push notifications. An SMS is sent to invite a
+			person without an account, and for an important reminder if you don't receive notifications.
+		</li>
+		<li>To take payment for the Pass and activate it for your tontine.</li>
+		<li>To protect accounts and referrals against fraud.</li>
+		<li>To improve Tallyno from usage statistics.</li>
+		<li>To reply if you write to us.</li>
+	</ul>
+	<p>We never sell your data. We do not use it for advertising.</p>
+
+	<h2>4. Who it is shared with</h2>
+	<p>
+		The members of your groups see what the group shares: your name, your expenses, your contributions, your balances
+		and your fines in that group. Your Mobile Money number is only shown to members who have money to pay you, for
+		example when you are the beneficiary of the round or the tontine's treasurer.
+	</p>
+	<p>
+		When a member shares a recap link, for example on WhatsApp, anyone who receives the link can open the recap for 7
+		days, without an account. Depending on the level chosen when sharing, the recap shows the names only, everyone's
+		amounts, or only the share of the person opening it.
+	</p>
+	<p>
+		A member can also share a cycle summary (PDF or spreadsheet) or the contract of honour (PDF). These documents
+		contain the group's names and amounts, never phone numbers.
+	</p>
+	<p>We use technical providers, bound by confidentiality:</p>
+	<ul>
+		<li>the hosting of our servers;</li>
+		<li>Google Firebase, for phone number sign-in, notifications and usage statistics;</li>
+		<li>PostHog, for usage statistics: it receives neither your name nor your number;</li>
+		<li>our SMS provider, and WhatsApp messages once that channel opens;</li>
+		<li>Payunit, for paying for the Pass by Mobile Money.</li>
+	</ul>
+
+	<h2>5. How long we keep it</h2>
+	<ul>
+		<li>Your data is kept for as long as your account exists.</li>
+		<li>A recap link expires after 7 days.</li>
+		<li>
+			After your account is deleted, your number stays blocked for 180 days: nobody can create an account with it. This
+			prevents a number put back into circulation by the operator from giving access to your history.
+		</li>
+		<li>Amounts declared in shared groups stay in the other members' history, without your name.</li>
+	</ul>
+
+	<h2>6. Security</h2>
+	<p>
+		Exchanges between the app and our servers are encrypted (HTTPS). Sensitive actions, such as accepting a contract of
+		honour or deleting your account, require a code received by SMS. Tallyno does not hold or transfer the groups'
+		money: even in the event of an incident, there are no contributions with us to divert.
+	</p>
+
+	<h2 id="deletion">7. Your rights and deleting your account</h2>
+	<p>
+		You can ask us to access, correct or delete your data, at <a href={mail}>{site.email}</a>.
+	</p>
+	<p>
+		You can delete your account yourself in the app: <strong>Profile, then Delete my account</strong>. You confirm with
+		a code received by SMS. While money is at stake, deletion waits until it is settled: a non-zero balance in an
+		expense group, a tontine cycle in progress, a treasurer role, a late contribution or an unpaid fine. The app tells
+		you what to settle and where.
+	</p>
+	<p>
+		After deletion, your name is replaced with "Ancien membre" (former member) in the groups' history, your numbers are
+		removed from it and all your devices are signed out. If you say why you are leaving, that answer is kept with no
+		link to you. You can also request deletion by email, giving the account's number: we confirm the request on that
+		number.
+	</p>
+
+	<h2>8. Contact</h2>
+	<p>For any question about this policy: <a href={mail}>{site.email}</a>.</p>
+</LegalLayout>

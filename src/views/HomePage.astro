@@ -1,0 +1,96 @@
+---
+import Layout from "../layouts/Layout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import Hero from "../components/Hero.astro";
+import BeforeAfter from "../components/BeforeAfter.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import Modes from "../components/Modes.astro";
+import NoCustody from "../components/NoCustody.astro";
+import Features from "../components/Features.astro";
+import Expenses from "../components/Expenses.astro";
+import Faq from "../components/Faq.astro";
+import FinalCta from "../components/FinalCta.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { site, stores } from "../config";
+import { path, type Lang } from "../i18n";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+	fr: {
+		title: "Tallyno : l'application pour gérer ta tontine",
+		description:
+			"Suis ta tontine et tes dépenses partagées entre proches. Chacun paie par Mobile Money comme d'habitude, Tallyno note qui a payé. L'argent ne passe jamais par nous.",
+		app: "Application pour suivre une tontine et des dépenses partagées. Chacun paie par Mobile Money, Tallyno note qui a payé. L'argent ne passe jamais par Tallyno.",
+		skip: "Aller au contenu",
+	},
+	en: {
+		title: "Tallyno: the app to run your tontine",
+		description:
+			"Track your tontine and the expenses you share with friends and family. Everyone pays by Mobile Money as usual, Tallyno records who paid. The money never goes through us.",
+		app: "App to track a tontine and shared expenses. Everyone pays by Mobile Money, Tallyno records who paid. The money never goes through Tallyno.",
+		skip: "Skip to content",
+	},
+}[lang];
+
+const homeUrl = new URL(path("home", lang), site.url).href;
+
+// What search engines read about Tallyno. No rating or review: none exist
+// yet, and inventing them breaks Google's rules. iOS joins operatingSystem
+// once the App Store id is real.
+const structuredData = {
+	"@context": "https://schema.org",
+	"@graph": [
+		{
+			"@type": "Organization",
+			"@id": `${site.url}/#organization`,
+			name: site.name,
+			url: `${site.url}/`,
+			logo: new URL("/apple-touch-icon.png", site.url).href,
+			email: site.email,
+			parentOrganization: { "@type": "Organization", name: site.studio.name, url: site.studio.url },
+		},
+		{
+			"@type": "WebSite",
+			"@id": `${homeUrl}#website`,
+			name: site.name,
+			url: homeUrl,
+			inLanguage: lang,
+			publisher: { "@id": `${site.url}/#organization` },
+		},
+		{
+			"@type": "MobileApplication",
+			name: site.name,
+			description: copy.app,
+			operatingSystem: "ANDROID",
+			applicationCategory: "FinanceApplication",
+			inLanguage: lang,
+			downloadUrl: stores.android,
+			offers: { "@type": "Offer", price: "0", priceCurrency: "XAF" },
+			publisher: { "@id": `${site.url}/#organization` },
+		},
+	],
+};
+---
+
+<Layout title={copy.title} description={copy.description} lang={lang} route="home">
+	<script type="application/ld+json" slot="head" set:html={JSON.stringify(structuredData)} />
+	<a class="skip-link" href="#contenu">{copy.skip}</a>
+	<SiteHeader lang={lang} />
+	<main id="contenu">
+		<Hero lang={lang} />
+		<BeforeAfter lang={lang} />
+		<HowItWorks lang={lang} />
+		<Modes lang={lang} />
+		<NoCustody lang={lang} />
+		<Features lang={lang} />
+		<Expenses lang={lang} />
+		<Faq lang={lang} />
+		<FinalCta lang={lang} />
+	</main>
+	<SiteFooter lang={lang} route="home" />
+</Layout>

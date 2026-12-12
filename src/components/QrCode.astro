@@ -1,24 +1,27 @@
 ---
 import QRCode from "qrcode";
 import { site } from "../config";
+import { path, type Lang } from "../i18n";
 
-/** Build-time QR code pointing at /telecharger/, which routes each phone to its store. */
+/** Build-time QR code pointing at the download page, which routes each phone to its store. */
 interface Props {
 	label: string;
+	lang?: Lang;
 }
 
-const { label } = Astro.props;
-const target = new URL("/telecharger/", site.url).href;
+const { label, lang = "fr" } = Astro.props;
+const target = new URL(path("download", lang), site.url).href;
 const svg = await QRCode.toString(target, {
 	type: "svg",
 	margin: 0,
 	errorCorrectionLevel: "M",
 	color: { dark: "#003237", light: "#ffffff" },
 });
+const aria = lang === "fr" ? `QR code vers ${target}` : `QR code to ${target}`;
 ---
 
 <figure class="qr">
-	<div class="qr__code" set:html={svg} role="img" aria-label={`QR code vers ${target}`} />
+	<div class="qr__code" set:html={svg} role="img" aria-label={aria} />
 	<figcaption>{label}</figcaption>
 </figure>
 

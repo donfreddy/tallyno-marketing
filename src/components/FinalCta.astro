@@ -1,17 +1,37 @@
 ---
 import StoreButtons from "./StoreButtons.astro";
 import QrCode from "./QrCode.astro";
+import type { Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+
+const copy = {
+	fr: {
+		title: "Le prochain tour commence sans dispute.",
+		text: "Installe Tallyno, crée ta tontine, invite les membres. C'est gratuit.",
+		qr: "Scanne pour installer Tallyno sur ton téléphone.",
+	},
+	en: {
+		title: "The next round starts without arguments.",
+		text: "Install Tallyno, create your tontine, invite the members. It's free.",
+		qr: "Scan to install Tallyno on your phone.",
+	},
+}[lang];
 ---
 
 <section class="section final" aria-labelledby="final-title">
 	<div class="frame final__grid">
 		<div class="reveal">
-			<h2 id="final-title" class="section-title">Le prochain tour commence sans dispute.</h2>
-			<p>Installe Tallyno, crée ta tontine, invite les membres. C'est gratuit.</p>
-			<StoreButtons tone="dark" />
+			<h2 id="final-title" class="section-title">{copy.title}</h2>
+			<p>{copy.text}</p>
+			<StoreButtons tone="dark" lang={lang} />
 		</div>
 		<div class="final__qr">
-			<QrCode label="Scanne pour installer Tallyno sur ton téléphone." />
+			<QrCode label={copy.qr} lang={lang} />
 		</div>
 	</div>
 </section>

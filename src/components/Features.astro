@@ -2,30 +2,60 @@
 import Phone from "./Phone.astro";
 import Icon from "./Icon.astro";
 import { screens } from "../data/screens";
+import type { Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
 
 /** Rules the Tallyno engine enforces (tallyno-api/TONTINE.md), in a few words each. */
-const left = [
-	{ icon: "dice", title: "Ordre tiré au sort", text: "Un tirage que chacun peut vérifier." },
-	{ icon: "queue", title: "Pas de passe-droit", text: "Un membre en retard passe après les autres." },
-	{ icon: "loop", title: "Les dettes suivent", text: "D'un cycle à l'autre, jusqu'au règlement." },
-] as const;
+const copy = ({
+	fr: {
+		title: "Les règles de ta tontine, appliquées par l'app.",
+		lead: "Pas par la mémoire du trésorier.",
+		calendar: "Calendrier",
+		left: [
+			{ icon: "dice", title: "Ordre tiré au sort", text: "Un tirage que chacun peut vérifier." },
+			{ icon: "queue", title: "Pas de passe-droit", text: "Un membre en retard passe après les autres." },
+			{ icon: "loop", title: "Les dettes suivent", text: "D'un cycle à l'autre, jusqu'au règlement." },
+		],
+		right: [
+			{ icon: "clock", title: "Amendes de retard", text: "Selon la règle que ton groupe fixe." },
+			{ icon: "people", title: "Président et trésorier", text: "Chacun son rôle, tout le monde voit tout." },
+			{ icon: "bell", title: "Rappels", text: "Chacun est prévenu avant l'échéance." },
+		],
+	},
+	en: {
+		title: "Your tontine's rules, applied by the app.",
+		lead: "Not by the treasurer's memory.",
+		calendar: "Calendar",
+		left: [
+			{ icon: "dice", title: "Order drawn at random", text: "A draw anyone can check." },
+			{ icon: "queue", title: "No queue-jumping", text: "A late member goes after the others." },
+			{ icon: "loop", title: "Debts carry over", text: "From one cycle to the next, until settled." },
+		],
+		right: [
+			{ icon: "clock", title: "Late fines", text: "Following the rule your group sets." },
+			{ icon: "people", title: "President and treasurer", text: "Each has a role, everyone sees everything." },
+			{ icon: "bell", title: "Reminders", text: "Everyone is told before the due date." },
+		],
+	},
+} as const)[lang];
 
-const right = [
-	{ icon: "clock", title: "Amendes de retard", text: "Selon la règle que ton groupe fixe." },
-	{ icon: "people", title: "Président et trésorier", text: "Chacun son rôle, tout le monde voit tout." },
-	{ icon: "bell", title: "Rappels", text: "Chacun est prévenu avant l'échéance." },
-] as const;
+const columns = [copy.left, copy.right];
 ---
 
 <section id="tontine" class="section features" aria-labelledby="features-title">
 	<div class="frame">
-		<h2 id="features-title" class="section-title reveal">Les règles de ta tontine, appliquées par l'app.</h2>
-		<p class="section-lead reveal">Pas par la mémoire du trésorier.</p>
+		<h2 id="features-title" class="section-title reveal">{copy.title}</h2>
+		<p class="section-lead reveal">{copy.lead}</p>
 
 		<div class="features__stage">
 			<ul class="features__col">
 				{
-					left.map((item, index) => (
+					columns[0].map((item, index) => (
 						<li class="feature reveal" style={`--reveal-delay: ${index * 80}ms`}>
 							<span class="feature__icon">
 								<Icon name={item.icon} />
@@ -38,12 +68,12 @@ const right = [
 			</ul>
 
 			<div class="features__phone reveal">
-				<Phone screen={screens.calendar} title="Calendrier" />
+				<Phone screen={screens.calendar} title={copy.calendar} lang={lang} />
 			</div>
 
 			<ul class="features__col">
 				{
-					right.map((item, index) => (
+					columns[1].map((item, index) => (
 						<li class="feature reveal" style={`--reveal-delay: ${index * 80}ms`}>
 							<span class="feature__icon">
 								<Icon name={item.icon} />
