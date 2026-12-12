@@ -1,42 +1,49 @@
 ---
 import Phone from "./Phone.astro";
+import Icon from "./Icon.astro";
 import { screens } from "../data/screens";
+import { site } from "../config";
 
-const uses = ["Sorties", "Colocation", "Voyage à Kribi", "Cadeau commun", "Courses"];
+const uses = ["Sorties", "Colocation", "Voyage", "Cadeau commun", "Courses"];
+const host = new URL(site.url).host;
 ---
 
-<section id="depenses" class="expenses" aria-labelledby="expenses-title">
+<section id="depenses" class="section expenses" aria-labelledby="expenses-title">
 	<div class="frame expenses__grid">
-		<div class="expenses__text">
-			<h2 id="expenses-title">Et pour les dépenses du quotidien.</h2>
-			<p>
-				Quelqu'un avance, Tallyno calcule les parts : à égalité, au montant exact ou en pourcentage. Partage le récap
-				dans le groupe, chacun voit ce qu'il doit et à qui.
+		<div class="expenses__text reveal">
+			<h2 id="expenses-title" class="section-title">Et pour les dépenses entre proches.</h2>
+			<p class="section-lead">
+				Quelqu'un avance, Tallyno calcule les parts : à égalité, au montant exact ou en pourcentage.
 			</p>
-			<ul class="uses" aria-label="Exemples d'usage">
+			<ul class="uses" aria-label="Exemples">
 				{uses.map((use) => <li>{use}</li>)}
 			</ul>
-
-			<!-- A shared recap, written in the neutral tone of TALLYNO_TONE.md: never names who has not paid. -->
-			<div class="recap" aria-label="Exemple de récapitulatif partagé dans un groupe">
-				<p class="recap__title">Sortie resto, samedi soir</p>
-				<p>Total : <span class="amount">32 000 FCFA</span>, avancé par Freddy</p>
-				<p>3 paiements confirmés, 2 en attente</p>
-				<p class="recap__link">Voir ta part : lien Tallyno</p>
-			</div>
-
-			<p class="soon"><strong>Bientôt :</strong> les collectes pour un événement, un mariage ou un anniversaire.</p>
+			<p class="noapp">
+				<Icon name="share" size={20} />
+				<span><strong>Même sans l'app.</strong> Partage le récap sur WhatsApp : chacun ouvre le lien et voit sa part.</span>
+			</p>
 		</div>
 
-		<div class="expenses__screen">
-			<Phone screen={screens.balances} />
+		<div class="expenses__visual reveal" style="--reveal-delay: 120ms">
+			<div class="expenses__phone">
+				<Phone screen={screens.balances} title="Sortie resto" />
+			</div>
+			<!-- Echoes the private recap page tallyno-web serves at /s/:token. -->
+			<div class="browser" aria-hidden="true">
+				<div class="browser__bar"><span>{host}/s/…</span></div>
+				<div class="browser__body">
+					<p class="browser__group">Sortie resto, samedi soir</p>
+					<p class="browser__label">Ta part</p>
+					<p class="browser__amount amount">6 000 FCFA</p>
+					<p class="browser__to">à rembourser à Fatou</p>
+				</div>
+			</div>
 		</div>
 	</div>
 </section>
 
 <style>
 	.expenses {
-		padding-block: 4.5rem;
 		background: #fff;
 		border-block: 1px solid var(--color-line);
 	}
@@ -44,19 +51,6 @@ const uses = ["Sorties", "Colocation", "Voyage à Kribi", "Cadeau commun", "Cour
 	.expenses__grid {
 		display: grid;
 		gap: 3rem;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
-		line-height: 1.05;
-	}
-
-	.expenses__text > p {
-		max-width: 32rem;
-		margin: 1rem 0 0;
-		font-size: 1.12rem;
-		color: var(--color-ink-2);
 	}
 
 	.uses {
@@ -70,59 +64,116 @@ const uses = ["Sorties", "Colocation", "Voyage à Kribi", "Cadeau commun", "Cour
 
 	.uses li {
 		padding: 0.35rem 0.85rem;
-		border-radius: 999px;
+		border-radius: 0.6rem;
 		background: var(--color-petrol-50);
 		color: var(--color-petrol-800);
-		font-size: 0.92rem;
+		font-size: var(--fs-sm);
 		font-weight: 600;
 	}
 
-	.recap {
-		max-width: 22rem;
-		margin-top: 2rem;
-		padding: 1rem 1.1rem;
-		border-radius: 1rem 1rem 1rem 0.25rem;
-		background: var(--color-page);
-		box-shadow: inset 0 0 0 1px var(--color-line);
-		font-size: 0.95rem;
-	}
-
-	.recap p {
-		margin: 0;
-	}
-
-	.recap__title {
-		font-weight: 700;
-		margin-bottom: 0.35rem !important;
-	}
-
-	.recap__link {
-		margin-top: 0.5rem !important;
-		color: var(--color-petrol-600);
-		font-weight: 600;
-	}
-
-	.soon {
+	.noapp {
+		display: flex;
+		gap: 0.75rem;
+		max-width: 30rem;
 		margin: 2rem 0 0;
-		font-size: 0.97rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--color-line);
 		color: var(--color-ink-2);
 	}
 
-	.expenses__screen {
-		max-width: 16rem;
-		width: 100%;
+	.noapp :global(svg) {
+		flex: none;
+		margin-top: 0.15rem;
+		color: var(--color-petrol-600);
+	}
+
+	.noapp strong {
+		color: var(--color-ink);
+	}
+
+	/* The phone, with the recap a friend opens in a browser in front of it. */
+	.expenses__visual {
+		position: relative;
 		justify-self: center;
+		width: 100%;
+		max-width: 22rem;
+		padding-bottom: 3rem;
+	}
+
+	.expenses__phone {
+		width: 72%;
+	}
+
+	.browser {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 64%;
+		overflow: hidden;
+		background: #fff;
+		border-radius: 1rem;
+		box-shadow:
+			0 0 0 1px var(--color-line),
+			0 1.5rem 3rem -1.25rem color-mix(in srgb, var(--color-petrol-950) 45%, transparent);
+	}
+
+	.browser__bar {
+		padding: 0.5rem 0.6rem;
+		background: #f4f4f5;
+	}
+
+	.browser__bar span {
+		display: block;
+		padding: 0.2rem 0.6rem;
+		background: #fff;
+		border-radius: 999px;
+		font-size: var(--fs-xs);
+		color: var(--color-ink-2);
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.browser__body {
+		padding: 1rem 1rem 1.2rem;
+	}
+
+	.browser__group {
+		margin: 0;
+		font-size: var(--fs-sm);
+		font-weight: 700;
+	}
+
+	.browser__label {
+		margin: 0.75rem 0 0;
+		font-size: var(--fs-xs);
+		color: var(--color-ink-2);
+	}
+
+	.browser__amount {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: var(--fs-2xl);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--color-petrol-600);
+	}
+
+	.browser__to {
+		margin: 0;
+		font-size: var(--fs-xs);
+		color: var(--color-ink-2);
 	}
 
 	@media (min-width: 52rem) {
 		.expenses__grid {
-			grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 			gap: 4rem;
 			align-items: center;
 		}
 
-		.expenses__screen {
-			max-width: 18rem;
+		.expenses__visual {
+			max-width: 24rem;
 		}
 	}
 </style>

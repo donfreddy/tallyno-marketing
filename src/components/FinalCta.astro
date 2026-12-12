@@ -1,14 +1,13 @@
 ---
 import StoreButtons from "./StoreButtons.astro";
 import QrCode from "./QrCode.astro";
-import { trialMonths } from "../config";
 ---
 
-<section class="final" aria-labelledby="final-title">
+<section class="section final" aria-labelledby="final-title">
 	<div class="frame final__grid">
-		<div>
-			<h2 id="final-title">Le prochain tour peut commencer sans dispute.</h2>
-			<p>Installe Tallyno, crée ta tontine et invite les membres. C'est gratuit, et le Pass est offert les {trialMonths} premiers mois.</p>
+		<div class="reveal">
+			<h2 id="final-title" class="section-title">Le prochain tour commence sans dispute.</h2>
+			<p>Installe Tallyno, crée ta tontine, invite les membres. C'est gratuit.</p>
 			<StoreButtons tone="dark" />
 		</div>
 		<div class="final__qr">
@@ -19,7 +18,6 @@ import { trialMonths } from "../config";
 
 <style>
 	.final {
-		padding-block: 4.5rem;
 		background: var(--color-petrol-900);
 		color: #fff;
 	}
@@ -30,18 +28,10 @@ import { trialMonths } from "../config";
 		align-items: center;
 	}
 
-	h2 {
-		margin: 0;
-		max-width: 18ch;
-		font-size: clamp(2.2rem, 1.4rem + 3.2vw, 3.8rem);
-		line-height: 1.02;
-		letter-spacing: -0.03em;
-	}
-
 	p {
 		max-width: 30rem;
-		margin: 1.1rem 0 1.75rem;
-		font-size: 1.12rem;
+		margin: 1rem 0 2rem;
+		font-size: var(--fs-lg);
 		color: var(--color-petrol-100);
 	}
 

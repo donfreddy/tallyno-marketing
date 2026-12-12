@@ -1,32 +1,28 @@
 ---
+import Icon from "./Icon.astro";
+
 /** The objection that kills fintech apps here: "I'm not handing my money to an app." */
-const facts = [
-	{
-		title: "Pas de compte à recharger",
-		text: "Tu gardes ton compte Mobile Money habituel. Il n'y a rien à créditer dans Tallyno.",
-	},
-	{
-		title: "Aucune commission sur tes cotisations",
-		text: "Tallyno ne prélève rien sur l'argent qui circule. Seuls les frais habituels de ton opérateur s'appliquent.",
-	},
-	{
-		title: "Rien de bloqué chez nous",
-		text: "Comme nous ne gardons pas l'argent, il n'y a jamais rien à récupérer auprès de nous.",
-	},
-];
+const facts = ["Pas de compte à recharger", "Aucune commission sur tes cotisations", "Rien de bloqué chez nous"];
 ---
 
-<section class="custody" aria-labelledby="custody-title">
+<section class="section custody" aria-labelledby="custody-title">
 	<div class="frame custody__grid">
-		<div>
-			<h2 id="custody-title">Ton argent ne passe pas par nous.</h2>
-			<p class="custody__lead">
-				Tallyno n'est ni une banque ni un portefeuille. Tu paies directement la personne qui reçoit le tour. Nous, on
-				tient le registre.
-			</p>
+		<div class="reveal">
+			<h2 id="custody-title" class="section-title">Ton argent ne passe pas par nous.</h2>
+			<p class="custody__lead">Tu paies la personne qui reçoit, ou ton trésorier. Nous, on tient le registre.</p>
+			<ul class="facts">
+				{
+					facts.map((fact) => (
+						<li>
+							<Icon name="check" size={20} />
+							{fact}
+						</li>
+					))
+				}
+			</ul>
 		</div>
 
-		<figure class="flow" aria-label="Le membre paie le bénéficiaire directement ; Tallyno enregistre le paiement sans le recevoir.">
+		<figure class="flow reveal" style="--reveal-delay: 120ms" aria-label="Le membre paie le bénéficiaire directement ; Tallyno enregistre le paiement sans le recevoir.">
 			<div class="flow__row">
 				<span class="flow__node">Toi</span>
 				<span class="flow__edge"><span>25 000 FCFA, par Mobile Money</span></span>
@@ -37,44 +33,45 @@ const facts = [
 				<span>note le paiement, Esther le confirme</span>
 			</div>
 		</figure>
-
-		<ul class="facts">
-			{
-				facts.map((fact) => (
-					<li>
-						<h3>{fact.title}</h3>
-						<p>{fact.text}</p>
-					</li>
-				))
-			}
-		</ul>
 	</div>
 </section>
 
 <style>
 	.custody {
-		padding-block: 4.5rem;
 		background: var(--color-petrol-950);
 		color: #fff;
 	}
 
 	.custody__grid {
 		display: grid;
-		gap: 2.75rem;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: clamp(2.2rem, 1.4rem + 3.2vw, 3.8rem);
-		line-height: 1.02;
-		letter-spacing: -0.03em;
+		gap: 3rem;
 	}
 
 	.custody__lead {
-		max-width: 32rem;
-		margin: 1.25rem 0 0;
-		font-size: 1.15rem;
+		max-width: 30rem;
+		margin: 1rem 0 0;
+		font-size: var(--fs-lg);
 		color: var(--color-petrol-100);
+	}
+
+	.facts {
+		display: grid;
+		gap: 0.75rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-weight: 600;
+	}
+
+	.facts li {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+
+	.facts :global(svg) {
+		flex: none;
+		color: var(--color-settled-soft);
 	}
 
 	.flow {
@@ -123,7 +120,7 @@ const facts = [
 		right: 0;
 		bottom: 0.6rem;
 		text-align: center;
-		font-size: 0.85rem;
+		font-size: var(--fs-sm);
 		color: var(--color-petrol-100);
 	}
 
@@ -152,35 +149,12 @@ const facts = [
 
 	.flow__register strong {
 		font-family: var(--font-display);
-		font-size: 1.1rem;
+		font-size: var(--fs-lg);
 	}
 
 	.flow__register span {
-		font-size: 0.9rem;
+		font-size: var(--fs-sm);
 		color: var(--color-petrol-200);
-	}
-
-	.facts {
-		display: grid;
-		gap: 1.5rem;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.facts li {
-		padding-top: 1rem;
-		border-top: 1px solid color-mix(in srgb, #fff 16%, transparent);
-	}
-
-	h3 {
-		margin: 0 0 0.35rem;
-		font-size: 1.15rem;
-	}
-
-	.facts p {
-		margin: 0;
-		color: var(--color-petrol-100);
 	}
 
 	@media (min-width: 30rem) {
@@ -194,12 +168,6 @@ const facts = [
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			column-gap: 4rem;
 			align-items: center;
-		}
-
-		.facts {
-			grid-column: 1 / -1;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 2.5rem;
 		}
 	}
 </style>

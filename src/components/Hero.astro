@@ -2,27 +2,35 @@
 import TontineRing from "./TontineRing.astro";
 import StoreButtons from "./StoreButtons.astro";
 import QrCode from "./QrCode.astro";
-import { trialMonths } from "../config";
+import Icon from "./Icon.astro";
 import { orbitRatio } from "../data/tontine-ring";
+
+const promises = ["Gratuit", "Sans limite de membres", "MTN MoMo et Orange Money"];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
 	<div class="frame hero__grid">
 		<div class="hero__text">
 			<h1 id="hero-title">
-				<span class="hero__kicker">L'application pour gérer ta tontine et tes dépenses partagées</span>
+				<span class="hero__kicker">L'app pour gérer ta tontine et tes dépenses partagées</span>
 				Ta tontine tourne. Tallyno tient les comptes.
 			</h1>
 			<p class="hero__lead">
-				Chacun paie le bénéficiaire par Mobile Money, comme d'habitude. Tallyno note qui a payé, qui a confirmé
-				et ce qui reste dû. L'argent ne passe jamais par nous.
+				Chacun paie par Mobile Money, comme d'habitude. Tallyno note qui a payé. L'argent ne passe jamais par nous.
 			</p>
 
 			<StoreButtons tone="dark" />
 
-			<p class="hero__offer">
-				Gratuit, sans limite de membres. Le Pass Tontine est offert les {trialMonths} premiers mois de ta tontine.
-			</p>
+			<ul class="hero__promises">
+				{
+					promises.map((promise) => (
+						<li>
+							<Icon name="check" size={18} />
+							{promise}
+						</li>
+					))
+				}
+			</ul>
 
 			<div class="hero__qr">
 				<QrCode label="Sur ordinateur ? Scanne pour installer l'app sur ton téléphone." />
@@ -33,7 +41,7 @@ import { orbitRatio } from "../data/tontine-ring";
 			<div class="hero__ring" style={`--orbit-ratio: ${orbitRatio}`}>
 				<TontineRing />
 			</div>
-			<p class="hero__caption">Exemple : le 5e tour d'une tontine de 8 membres, à 25 000 FCFA la part.</p>
+			<p class="hero__caption">Le tour d'Esther : chacun lui paie sa part, en direct.</p>
 		</div>
 	</div>
 </section>
@@ -42,9 +50,9 @@ import { orbitRatio } from "../data/tontine-ring";
 	/* Says what Tallyno is in the words people search for, above the line. */
 	.hero__kicker {
 		display: block;
-		margin-bottom: 0.9rem;
+		margin-bottom: 1rem;
 		font-family: var(--font-sans);
-		font-size: 1rem;
+		font-size: var(--fs-base);
 		font-weight: 600;
 		letter-spacing: 0;
 		line-height: 1.4;
@@ -75,23 +83,39 @@ import { orbitRatio } from "../data/tontine-ring";
 
 	h1 {
 		margin: 0;
-		font-size: clamp(2.6rem, 1.5rem + 4.6vw, 4.9rem);
+		font-size: var(--fs-display);
 		line-height: 1;
 		letter-spacing: -0.035em;
 	}
 
 	.hero__lead {
-		max-width: 34rem;
-		margin: 1.4rem 0 2rem;
-		font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
-		line-height: 1.55;
+		max-width: 32rem;
+		margin: 1.5rem 0 2rem;
+		font-size: var(--fs-xl);
+		line-height: 1.5;
 		color: var(--color-petrol-100);
 	}
 
-	.hero__offer {
-		margin: 1.1rem 0 0;
-		font-size: 0.97rem;
-		color: var(--color-petrol-200);
+	.hero__promises {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.25rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--fs-sm);
+		font-weight: 600;
+		color: var(--color-petrol-100);
+	}
+
+	.hero__promises li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+	}
+
+	.hero__promises :global(svg) {
+		color: var(--color-settled-soft);
 	}
 
 	.hero__qr {
@@ -137,7 +161,7 @@ import { orbitRatio } from "../data/tontine-ring";
 		margin: 0.75rem auto 0;
 		max-width: 26rem;
 		text-align: center;
-		font-size: 0.88rem;
+		font-size: var(--fs-sm);
 		color: var(--color-petrol-200);
 	}
 

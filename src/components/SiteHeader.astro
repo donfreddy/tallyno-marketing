@@ -1,12 +1,12 @@
 ---
 import Logo from "./Logo.astro";
+import Icon from "./Icon.astro";
 
 const links = [
 	{ href: "/#comment", label: "Comment ça marche" },
-	{ href: "/#regles", label: "Les règles" },
+	{ href: "/#tontine", label: "Tontine" },
 	{ href: "/#depenses", label: "Dépenses" },
-	{ href: "/#tarifs", label: "Tarifs" },
-	{ href: "/#faq", label: "FAQ" },
+	{ href: "/#faq", label: "Questions" },
 ];
 ---
 
@@ -22,18 +22,70 @@ const links = [
 			</ul>
 		</nav>
 
-		<a class="header__cta" href="/telecharger/">Télécharger</a>
+		<div class="header__actions">
+			<a class="header__cta" href="/telecharger/">Télécharger</a>
+			<button class="header__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+				<span class="sr-only" data-menu-label>Ouvrir le menu</span>
+				<Icon name="menu" class="header__icon header__icon--open" />
+				<Icon name="close" class="header__icon header__icon--close" />
+			</button>
+		</div>
 	</div>
 </header>
+
+<!-- Phones: the whole screen under the bar, links arriving one after another.
+     Outside the header: its backdrop-filter would trap a fixed child. -->
+<div class="menu" id="menu" data-menu inert>
+	<nav aria-label="Menu">
+		<ul>
+			{
+				links.map((link, index) => (
+					<li style={`--i: ${index}`}>
+						<a href={link.href}>{link.label}</a>
+					</li>
+				))
+			}
+		</ul>
+		<a class="menu__cta" href="/telecharger/" style={`--i: ${links.length}`}>Télécharger l'app</a>
+	</nav>
+</div>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+	const menu = document.querySelector<HTMLElement>("[data-menu]");
+	const label = document.querySelector<HTMLElement>("[data-menu-label]");
+
+	function setOpen(open: boolean) {
+		if (!toggle || !menu) return;
+		toggle.setAttribute("aria-expanded", String(open));
+		if (label) label.textContent = open ? "Fermer le menu" : "Ouvrir le menu";
+		menu.classList.toggle("is-open", open);
+		menu.inert = !open;
+		document.documentElement.classList.toggle("menu-open", open);
+	}
+
+	toggle?.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+	menu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && menu?.classList.contains("is-open")) {
+			setOpen(false);
+			toggle?.focus();
+		}
+	});
+	// Back to a wide screen with the menu open: close it.
+	window.matchMedia("(min-width: 56rem)").addEventListener("change", (event) => {
+		if (event.matches) setOpen(false);
+	});
+</script>
 
 <style>
 	.header {
 		position: sticky;
 		top: 0;
 		z-index: 50;
-		background: color-mix(in srgb, var(--color-petrol-900) 94%, transparent);
-		backdrop-filter: blur(10px);
-		-webkit-backdrop-filter: blur(10px);
+		background: color-mix(in srgb, var(--color-petrol-900) 92%, transparent);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
 		border-bottom: 1px solid color-mix(in srgb, #fff 10%, transparent);
 	}
 
@@ -42,7 +94,7 @@ const links = [
 		align-items: center;
 		justify-content: space-between;
 		gap: 1.5rem;
-		height: 4.25rem;
+		height: 4rem;
 	}
 
 	.header__brand {
@@ -63,12 +115,15 @@ const links = [
 
 	.header__nav a {
 		display: inline-block;
-		padding: 0.45rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		color: color-mix(in srgb, #fff 78%, transparent);
-		font-size: 0.95rem;
-		font-weight: 500;
+		font-size: var(--fs-sm);
+		font-weight: 600;
 		text-decoration: none;
 		border-radius: 0.5rem;
+		transition:
+			color var(--fade) var(--ease),
+			background-color var(--fade) var(--ease);
 	}
 
 	.header__nav a:hover {
@@ -76,23 +131,169 @@ const links = [
 		background: color-mix(in srgb, #fff 8%, transparent);
 	}
 
+	.header__nav a:active {
+		background: color-mix(in srgb, #fff 14%, transparent);
+	}
+
+	.header__actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
 	.header__cta {
-		padding: 0.55rem 1.1rem;
+		padding: 0.5rem 1rem;
 		background: #fff;
 		color: var(--color-petrol-900);
 		font-weight: 700;
-		font-size: 0.95rem;
+		font-size: var(--fs-sm);
 		text-decoration: none;
-		border-radius: 0.7rem;
+		border-radius: 0.75rem;
+		transition:
+			background-color var(--fade) var(--ease),
+			transform var(--move) var(--ease);
 	}
 
 	.header__cta:hover {
 		background: var(--color-petrol-50);
 	}
 
+	.header__cta:active {
+		transform: scale(0.97);
+		transition-duration: 200ms;
+	}
+
+	.header__toggle {
+		display: grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 0;
+		border-radius: 0.75rem;
+		background: color-mix(in srgb, #fff 10%, transparent);
+		color: #fff;
+		cursor: pointer;
+		transition: background-color var(--fade) var(--ease);
+	}
+
+	.header__toggle:active {
+		background: color-mix(in srgb, #fff 18%, transparent);
+	}
+
+	/* The two icons sit on top of each other and trade places. */
+	.header__toggle :global(.header__icon) {
+		grid-area: 1 / 1;
+		transition:
+			opacity var(--fade) var(--ease),
+			transform var(--move) var(--ease);
+	}
+
+	.header__toggle :global(.header__icon--close),
+	.header__toggle[aria-expanded="true"] :global(.header__icon--open) {
+		opacity: 0;
+		transform: rotate(-90deg) scale(0.6);
+	}
+
+	.header__toggle[aria-expanded="true"] :global(.header__icon--close) {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Under the bar (z-index 50), so the close button stays reachable. */
+	.menu {
+		position: fixed;
+		inset: 0;
+		z-index: 49;
+		display: flex;
+		padding: 5.5rem var(--gutter) 2rem;
+		background: var(--color-petrol-900);
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity var(--fade) var(--ease),
+			visibility 0s linear var(--fade);
+	}
+
+	.menu.is-open {
+		opacity: 1;
+		visibility: visible;
+		transition:
+			opacity var(--fade) var(--ease),
+			visibility 0s;
+	}
+
+	.menu nav {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+	}
+
+	.menu ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.menu li a {
+		display: block;
+		padding: 0.9rem 0;
+		border-bottom: 1px solid color-mix(in srgb, #fff 12%, transparent);
+		color: #fff;
+		font-family: var(--font-display);
+		font-size: var(--fs-2xl);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		text-decoration: none;
+	}
+
+	.menu__cta {
+		margin-top: auto;
+		padding: 1rem;
+		border-radius: 0.9rem;
+		background: #fff;
+		color: var(--color-petrol-900);
+		font-weight: 700;
+		text-align: center;
+		text-decoration: none;
+	}
+
+	/* Links arrive in reading order, 60ms apart. */
+	.menu li,
+	.menu__cta {
+		opacity: 0;
+		transform: translateY(0.75rem);
+		transition:
+			opacity var(--fade) var(--ease),
+			transform var(--move) var(--ease);
+	}
+
+	.menu.is-open li,
+	.menu.is-open .menu__cta {
+		opacity: 1;
+		transform: none;
+		transition-delay: calc(var(--i) * 60ms);
+	}
+
+	:global(html.menu-open) {
+		overflow: hidden;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.menu li,
+		.menu__cta {
+			transform: none;
+		}
+	}
+
 	@media (min-width: 56rem) {
 		.header__nav {
 			display: block;
+		}
+
+		.header__toggle,
+		.menu {
+			display: none;
 		}
 	}
 </style>

@@ -5,38 +5,40 @@ import { screens } from "../data/screens";
 const steps = [
 	{
 		title: "Crée la tontine",
-		text: "Montant de la part, fréquence, ordre des tours. Invite les membres par leur numéro de téléphone : chacun rejoint la tontine depuis l'app.",
+		text: "Montant, rythme, ordre des tours. Invite les membres par leur numéro.",
 		screen: screens.create,
+		app: "Nouvelle tontine",
 	},
 	{
-		title: "Chacun déclare, le bénéficiaire confirme",
-		text: "Tu paies le bénéficiaire par MTN MoMo ou Orange Money, puis tu le déclares dans Tallyno. Il confirme quand il a reçu. Si ton groupe passe par un trésorier, c'est lui qui enregistre les cotisations, y compris celles des membres qui n'ont pas l'app.",
+		title: "Chacun paie, le bénéficiaire confirme",
+		text: "Par MTN MoMo ou Orange Money, comme d'habitude. Tu déclares, il confirme.",
 		screen: screens.round,
+		app: "Tour en cours",
 	},
 	{
-		title: "À la clôture, tout est clair",
-		text: "Une semaine après l'échéance, le tour se ferme. Ce qui n'a pas été payé devient une dette visible de tout le groupe, qui suit la personne jusqu'à ce qu'elle la règle.",
-		screen: screens.debts,
+		title: "Les retards se voient",
+		text: "Une part impayée devient une dette que tout le groupe voit.",
+		screen: screens.members,
+		app: "Membres",
 	},
 ];
 ---
 
-<section id="comment" class="how" aria-labelledby="how-title">
+<section id="comment" class="section how" aria-labelledby="how-title">
 	<div class="frame">
-		<h2 id="how-title">Comment ça marche</h2>
-		<p class="how__intro">Trois étapes, et plus personne n'a besoin de tenir le cahier.</p>
+		<h2 id="how-title" class="section-title reveal">Trois étapes. Plus de cahier.</h2>
 
 		<ol class="steps">
 			{
 				steps.map((step, index) => (
-					<li class="step">
+					<li class="step reveal" style={`--reveal-delay: ${index * 100}ms`}>
+						<div class="step__screen">
+							<Phone screen={step.screen} title={step.app} />
+						</div>
 						<div class="step__text">
 							<span class="step__num" aria-hidden="true">{index + 1}</span>
 							<h3>{step.title}</h3>
 							<p>{step.text}</p>
-						</div>
-						<div class="step__screen">
-							<Phone screen={step.screen} />
 						</div>
 					</li>
 				))
@@ -47,26 +49,13 @@ const steps = [
 
 <style>
 	.how {
-		padding-block: 4.5rem;
 		background: #fff;
 		border-block: 1px solid var(--color-line);
 	}
 
-	h2 {
-		margin: 0;
-		font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
-		line-height: 1.05;
-	}
-
-	.how__intro {
-		margin: 0.75rem 0 0;
-		color: var(--color-ink-2);
-		font-size: 1.12rem;
-	}
-
 	.steps {
 		display: grid;
-		gap: 3.5rem;
+		gap: 3rem;
 		margin: 3rem 0 0;
 		padding: 0;
 		list-style: none;
@@ -74,31 +63,32 @@ const steps = [
 
 	.step {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 9.5rem);
-		gap: 1.25rem;
-		align-items: start;
+		grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: center;
 	}
 
 	.step__num {
 		display: inline-grid;
 		place-items: center;
-		width: 2.4rem;
-		height: 2.4rem;
-		border-radius: 50%;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 0.75rem;
 		background: var(--color-petrol-600);
 		color: #fff;
 		font-family: var(--font-display);
 		font-weight: 700;
-		font-size: 1.15rem;
+		font-size: var(--fs-lg);
 	}
 
 	h3 {
-		margin: 0.9rem 0 0.5rem;
-		font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.6rem);
-		line-height: 1.15;
+		margin: 0.9rem 0 0.4rem;
+		font-size: var(--fs-xl);
+		line-height: 1.2;
 	}
 
 	.step p {
+		max-width: 20rem;
 		margin: 0;
 		color: var(--color-ink-2);
 	}
@@ -109,21 +99,22 @@ const steps = [
 			gap: 2.5rem;
 		}
 
-		/* Desktop: the three phones sit on one line, text above, like a storyboard. */
+		/* Three phones on one line, the words under each: a storyboard. */
 		.step {
 			grid-template-columns: 1fr;
-			grid-template-rows: auto 1fr;
-			gap: 2rem;
+			align-items: start;
+			/* The li is stretched to the tallest step; without this the spare
+			   height is shared between the rows and the badges drift. */
+			align-content: start;
+			gap: 1.75rem;
 		}
 
-		/* Phones share a baseline even when one step's text runs longer. */
 		.step__screen {
-			max-width: 15.5rem;
-			align-self: end;
+			max-width: 16rem;
 		}
 
-		.step__text p {
-			max-width: 21rem;
+		h3 {
+			font-size: var(--fs-2xl);
 		}
 	}
 </style>

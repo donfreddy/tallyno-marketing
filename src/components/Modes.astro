@@ -1,0 +1,170 @@
+---
+/**
+ * The two ways a tontine collects (tallyno-api TONTINE.md): every member
+ * pays the beneficiary (DIRECT_P2P), or a treasurer collects and hands the
+ * pot over (MAMBO). Drawn, so the difference reads at a glance.
+ */
+const members = [30, 70, 110];
+---
+
+<section class="section modes" aria-labelledby="modes-title">
+	<div class="frame">
+		<h2 id="modes-title" class="section-title reveal">Avec ou sans trésorier, ça marche.</h2>
+		<p class="section-lead reveal">Tallyno suit ta tontine comme elle fonctionne déjà.</p>
+
+		<div class="modes__grid">
+			<figure class="mode reveal">
+				<svg viewBox="0 0 280 140" role="img" aria-label="Trois membres paient chacun le bénéficiaire directement.">
+					<defs>
+						<marker id="tip-direct" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+							<path d="M0 0 10 5 0 10z" class="tip" />
+						</marker>
+					</defs>
+					{members.map((y) => <line x1="46" y1={y} x2="212" y2="70" class="edge" marker-end="url(#tip-direct)" />)}
+					{
+						members.map((y, i) => (
+							<g>
+								<circle cx="30" cy={y} r="15" class="node" />
+								<text x="30" y={y + 4.5} class="label">{["A", "B", "C"][i]}</text>
+							</g>
+						))
+					}
+					<circle cx="238" cy="70" r="22" class="node node--main" />
+					<text x="238" y="75" class="label label--main">E</text>
+					<text x="238" y="112" class="caption">Esther</text>
+				</svg>
+				<figcaption>
+					<strong>Chacun paie le bénéficiaire</strong>
+					Tu déclares ton paiement, Esther confirme.
+				</figcaption>
+			</figure>
+
+			<figure class="mode reveal" style="--reveal-delay: 120ms">
+				<svg viewBox="0 0 280 140" role="img" aria-label="Trois membres paient le trésorier, qui remet le pot au bénéficiaire.">
+					<defs>
+						<marker id="tip-mambo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+							<path d="M0 0 10 5 0 10z" class="tip" />
+						</marker>
+					</defs>
+					{members.map((y) => <line x1="46" y1={y} x2="116" y2="70" class="edge" marker-end="url(#tip-mambo)" />)}
+					<line x1="160" y1="70" x2="212" y2="70" class="edge edge--pot" marker-end="url(#tip-mambo)" />
+					{
+						members.map((y, i) => (
+							<g>
+								<circle cx="30" cy={y} r="15" class="node" />
+								<text x="30" y={y + 4.5} class="label">{["A", "B", "C"][i]}</text>
+							</g>
+						))
+					}
+					<circle cx="138" cy="70" r="20" class="node node--treasurer" />
+					<text x="138" y="75" class="label label--main">T</text>
+					<text x="138" y="110" class="caption">Trésorier</text>
+					<circle cx="238" cy="70" r="22" class="node node--main" />
+					<text x="238" y="75" class="label label--main">E</text>
+					<text x="238" y="112" class="caption">Esther</text>
+				</svg>
+				<figcaption>
+					<strong>Le trésorier collecte</strong>
+					Il note chaque cotisation, même celles des membres sans l'app.
+				</figcaption>
+			</figure>
+		</div>
+	</div>
+</section>
+
+<style>
+	.modes {
+		background: var(--color-petrol-50);
+		border-block: 1px solid var(--color-line);
+	}
+
+	.modes__grid {
+		display: grid;
+		gap: 2.5rem;
+		margin-top: 2.5rem;
+	}
+
+	.mode {
+		margin: 0;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		max-width: 22rem;
+		height: auto;
+		overflow: visible;
+	}
+
+	.edge {
+		stroke: var(--color-petrol-400);
+		stroke-width: 2;
+	}
+
+	.edge--pot {
+		stroke: var(--color-settled);
+		stroke-width: 3;
+	}
+
+	.tip {
+		fill: var(--color-petrol-400);
+	}
+
+	.node {
+		fill: #fff;
+		stroke: var(--color-petrol-300);
+		stroke-width: 2;
+	}
+
+	.node--treasurer {
+		fill: var(--color-petrol-600);
+		stroke: none;
+	}
+
+	.node--main {
+		fill: var(--color-petrol-900);
+		stroke: var(--color-settled-soft);
+		stroke-width: 3;
+	}
+
+	.label {
+		font-family: var(--font-display);
+		font-size: 13px;
+		font-weight: 700;
+		text-anchor: middle;
+		fill: var(--color-petrol-800);
+	}
+
+	.label--main {
+		font-size: 15px;
+		fill: #fff;
+	}
+
+	.caption {
+		font-size: 12px;
+		font-weight: 600;
+		text-anchor: middle;
+		fill: var(--color-ink-2);
+	}
+
+	figcaption {
+		max-width: 22rem;
+		margin-top: 1rem;
+		color: var(--color-ink-2);
+	}
+
+	figcaption strong {
+		display: block;
+		margin-bottom: 0.25rem;
+		font-family: var(--font-display);
+		font-size: var(--fs-xl);
+		color: var(--color-ink);
+	}
+
+	@media (min-width: 52rem) {
+		.modes__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 4rem;
+		}
+	}
+</style>

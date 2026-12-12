@@ -13,7 +13,7 @@ export default defineConfig({
     "/privacy": "/confidentialite/",
     "/terms": "/conditions/",
     "/download": "/telecharger/",
-    "/pricing": "/#tarifs",
+    "/pricing": "/",
   },
   integrations: [
     sitemap({ filter: (page) => !page.includes("/telecharger/") && !page.includes("/join/") }),

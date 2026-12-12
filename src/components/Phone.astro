@@ -4,36 +4,94 @@ import type { Screen } from "../data/screens";
 interface Props {
 	screen: Screen;
 	eager?: boolean;
+	/** The app bar above the screenshot: what the screen is about. */
+	title?: string;
 }
 
-const { screen, eager = false } = Astro.props;
+const { screen, eager = false, title } = Astro.props;
 ---
 
 <div class="phone">
-	<img
-		src={screen.src}
-		width={screen.width}
-		height={screen.height}
-		alt={screen.alt}
-		loading={eager ? "eager" : "lazy"}
-		decoding="async"
-	/>
+	<div class="phone__screen">
+		<div class="phone__status" aria-hidden="true">
+			<span>9:41</span>
+			<span class="phone__island"></span>
+			<span class="phone__bars"></span>
+		</div>
+		{title && <p class="phone__title" aria-hidden="true">{title}</p>}
+		<img
+			src={screen.src}
+			width={screen.width}
+			height={screen.height}
+			alt={screen.alt}
+			loading={eager ? "eager" : "lazy"}
+			decoding="async"
+		/>
+	</div>
 </div>
 
 <style>
-	/* A plain device frame; the image keeps the ratio of its width/height attributes. */
+	/* A device frame around a real app screen; the image keeps the ratio of
+	   its width/height attributes. */
 	.phone {
-		padding: 0.55rem;
+		padding: 0.5rem;
 		background: var(--color-ink);
-		border-radius: 2rem;
-		box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--color-petrol-950) 45%, transparent);
+		border-radius: 2.25rem;
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, #fff 8%, transparent) inset,
+			0 2rem 3.5rem -1.75rem color-mix(in srgb, var(--color-petrol-950) 55%, transparent);
+	}
+
+	.phone__screen {
+		container-type: inline-size;
+		overflow: hidden;
+		background: #fff;
+		border-radius: 1.8rem;
+	}
+
+	.phone__status {
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		padding: 0.55rem min(1.1rem, 7cqi) 0.2rem;
+		font-size: var(--fs-xs);
+		font-weight: 700;
+		color: var(--color-ink);
+	}
+
+	.phone__island {
+		/* Relative, so the clock never touches it on the small step phones. */
+		width: min(4.2rem, 34cqi);
+		height: 1.1rem;
+		border-radius: 999px;
+		background: var(--color-ink);
+	}
+
+	/* Signal and battery, drawn small. */
+	.phone__bars {
+		justify-self: end;
+		width: 1.4rem;
+		height: 0.6rem;
+		border-radius: 0.2rem;
+		box-shadow: inset 0 0 0 1.5px var(--color-ink);
+		background: linear-gradient(90deg, var(--color-ink) 0 70%, transparent 70%) 2px 2px / calc(100% - 4px) calc(100% - 4px) no-repeat;
+	}
+
+	.phone__title {
+		margin: 0;
+		padding: 0.5rem 1rem 0.35rem;
+		font-family: var(--font-display);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: var(--color-ink);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	img {
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 1.5rem;
-		background: var(--color-petrol-50);
 	}
 </style>

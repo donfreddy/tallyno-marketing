@@ -1,0 +1,48 @@
+---
+/**
+ * The few icons the site needs, drawn on one 24px grid with one stroke
+ * weight, so they read as a set. Decorative: the text beside them says it.
+ */
+const paths = {
+	// Two dice: the order of the rounds, drawn at random.
+	dice: '<rect x="3" y="3" width="12" height="12" rx="2.5"/><path d="M15 9h3.5A2.5 2.5 0 0 1 21 11.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 9 18.5V15"/><circle cx="6.5" cy="6.5" r=".6" fill="currentColor"/><circle cx="11.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="9" cy="9" r=".6" fill="currentColor"/><circle cx="15" cy="17" r=".6" fill="currentColor"/>',
+	// A queue where one waits at the back: no skipping ahead.
+	queue: '<circle cx="5" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="8" r="2" stroke-dasharray="2 2"/><path d="M3 16h12m0 0-3-3m3 3-3 3"/>',
+	// A debt that comes back round: it follows the person.
+	loop: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/>',
+	// A clock: paid after the deadline.
+	clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+	// Two people: the president and the treasurer.
+	people: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2M21 20a6 6 0 0 0-3.5-5.5"/>',
+	// A bell: reminded before the due date.
+	bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 21h4"/>',
+	// A tick in a circle.
+	check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/>',
+	// Three linked dots: a recap shared in the group.
+	share: '<path d="M8.5 13.5 15.5 17.5M15.5 6.5 8.5 10.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="18" cy="19" r="2.5"/>',
+	menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+	close: '<path d="M6 6l12 12M18 6 6 18"/>',
+} as const;
+
+interface Props {
+	name: keyof typeof paths;
+	size?: number;
+	class?: string;
+}
+
+const { name, size = 24, class: className } = Astro.props;
+---
+
+<svg
+	class={className}
+	width={size}
+	height={size}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="1.75"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true"
+	set:html={paths[name]}
+/>

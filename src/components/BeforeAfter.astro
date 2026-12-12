@@ -1,0 +1,341 @@
+---
+/**
+ * What every tontine member recognises, then what replaces it: shown, not
+ * told. Left, the treasurer's notebook, the Mobile Money screenshot and the
+ * late voice note; right, one register the whole group reads.
+ */
+const rows = [
+	{ name: "Aïcha", initials: "AÏ", state: "Reçu", tone: "settled" },
+	{ name: "Brice", initials: "BR", state: "Reçu", tone: "settled" },
+	{ name: "Carine", initials: "CA", state: "À confirmer", tone: "pending" },
+	{ name: "Hervé", initials: "HE", state: "À payer", tone: "todo" },
+];
+---
+
+<section class="section ba" aria-labelledby="ba-title">
+	<div class="frame">
+		<h2 id="ba-title" class="section-title reveal">Fini le cahier, les captures et les vocaux.</h2>
+
+		<div class="ba__grid">
+			<figure class="ba__before reveal" aria-label="Avant : un cahier raturé, une capture Mobile Money perdue, un vocal de 23 h.">
+				<span class="ba__tag">Avant</span>
+				<div class="mess" aria-hidden="true">
+					<div class="mess__item mess__book">
+						<span>Aïcha <s>25 000</s> 25 000 ✓</span>
+						<span>Brice 25 000 ✓</span>
+						<span>Carine <b>payé ?</b></span>
+					</div>
+					<div class="mess__item mess__sms">
+						<span>Transfert de 25 000 FCFA effectué.</span>
+						<small>Capture envoyée il y a 3 semaines</small>
+					</div>
+					<div class="mess__item mess__voice">
+						<span class="mess__play"></span>
+						<span class="mess__wave"></span>
+						<small>23:04</small>
+					</div>
+				</div>
+			</figure>
+
+			<span class="ba__arrow" aria-hidden="true"></span>
+
+			<figure class="ba__after reveal" style="--reveal-delay: 120ms" aria-label="Avec Tallyno : le tour d'Esther, qui a payé, qui doit confirmer, qui doit encore payer.">
+				<span class="ba__tag ba__tag--after">Avec Tallyno</span>
+				<div class="board" aria-hidden="true">
+					<p class="board__head">Tour 5 sur 8 • le pot va à Esther</p>
+					<p class="board__amount amount">50 000 FCFA</p>
+					<p class="board__sub">reçus sur 100 000 FCFA</p>
+					<div class="board__bar">
+						<span class="is-settled"></span><span class="is-settled"></span><span class="is-pending"></span><span></span>
+					</div>
+					<ul class="board__rows">
+						{
+							rows.map((row) => (
+								<li>
+									<span class="board__avatar">{row.initials}</span>
+									<span class="board__name">{row.name}</span>
+									<span class:list={["board__state", `board__state--${row.tone}`]}>{row.state}</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+				<figcaption>Un seul registre. Tout le groupe le voit, personne ne le réécrit.</figcaption>
+			</figure>
+		</div>
+	</div>
+</section>
+
+<style>
+	.ba__grid {
+		display: grid;
+		gap: 1.5rem;
+		align-items: center;
+		margin-top: 2.5rem;
+	}
+
+	figure {
+		position: relative;
+		margin: 0;
+	}
+
+	.ba__tag {
+		display: inline-block;
+		margin-bottom: 1rem;
+		padding: 0.25rem 0.75rem;
+		border-radius: 0.5rem;
+		background: color-mix(in srgb, var(--color-debt) 10%, transparent);
+		color: var(--color-debt);
+		font-size: var(--fs-sm);
+		font-weight: 700;
+	}
+
+	.ba__tag--after {
+		background: color-mix(in srgb, var(--color-settled) 12%, transparent);
+		color: var(--color-settled);
+	}
+
+	/* The mess: three objects thrown on the table, slightly askew. */
+	.mess {
+		position: relative;
+		display: grid;
+		gap: 0.75rem;
+		max-width: 26rem;
+	}
+
+	.mess__item {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 0.25rem;
+		padding: 0.9rem 1rem;
+		border-radius: 0.9rem;
+		font-size: var(--fs-sm);
+		box-shadow: 0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--color-petrol-950) 35%, transparent);
+	}
+
+	/* A ruled notebook page, with the corrections every treasurer makes. */
+	.mess__book {
+		min-height: 6.5rem;
+		padding-left: 2.8rem;
+		background:
+			linear-gradient(90deg, transparent 2.1rem, #f2b8b5 2.1rem 2.2rem, transparent 2.2rem),
+			repeating-linear-gradient(to bottom, #fffdf6 0 1.55rem, #cfdce8 1.55rem 1.62rem);
+		color: #2a3550;
+		letter-spacing: 0.01em;
+		transform: rotate(-2deg);
+	}
+
+	.mess__book s {
+		opacity: 0.55;
+	}
+
+	.mess__book b {
+		color: var(--color-debt);
+	}
+
+	.mess__sms {
+		background: #fff;
+		box-shadow:
+			inset 0 0 0 1px var(--color-line),
+			0 0.75rem 1.5rem -1rem color-mix(in srgb, var(--color-petrol-950) 35%, transparent);
+		transform: rotate(1.5deg) translateX(1.5rem);
+	}
+
+	.mess__sms span {
+		align-self: flex-start;
+		padding: 0.5rem 0.75rem;
+		background: var(--color-petrol-50);
+		border-radius: 0.75rem 0.75rem 0.75rem 0.25rem;
+		font-weight: 600;
+	}
+
+	.mess__sms small,
+	.mess__voice small {
+		font-size: var(--fs-xs);
+		color: var(--color-ink-2);
+	}
+
+	.mess__voice {
+		flex-direction: row;
+		align-items: center;
+		gap: 0.75rem;
+		background: #fff;
+		transform: rotate(-1deg) translateX(0.5rem);
+	}
+
+	.mess__play {
+		width: 2.25rem;
+		height: 2.25rem;
+		flex: none;
+		border-radius: 50%;
+		background: var(--color-petrol-600)
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5v14l11-7z'/%3E%3C/svg%3E")
+			center / 1rem no-repeat;
+	}
+
+	.mess__wave {
+		flex: 1;
+		height: 1.6rem;
+		background: repeating-linear-gradient(90deg, var(--color-petrol-300) 0 3px, transparent 3px 6px);
+		-webkit-mask: radial-gradient(ellipse 60% 100% at 40% 50%, #000 55%, transparent 56%);
+		mask: radial-gradient(ellipse 60% 100% at 40% 50%, #000 55%, transparent 56%);
+	}
+
+	.ba__arrow {
+		justify-self: center;
+		width: 2px;
+		height: 2.5rem;
+		background: var(--color-petrol-300);
+		position: relative;
+	}
+
+	.ba__arrow::after {
+		content: "";
+		position: absolute;
+		left: 50%;
+		bottom: -2px;
+		translate: -50% 0;
+		border: 6px solid transparent;
+		border-top: 9px solid var(--color-petrol-300);
+		border-bottom: 0;
+	}
+
+	/* The register, drawn like the round card of the app. */
+	.board {
+		max-width: 26rem;
+		padding: 1.25rem;
+		border-radius: 1.25rem;
+		background: #fff;
+		box-shadow:
+			0 0 0 1px var(--color-line),
+			0 1.5rem 3rem -1.5rem color-mix(in srgb, var(--color-petrol-950) 40%, transparent);
+	}
+
+	.board__head {
+		margin: 0;
+		font-size: var(--fs-sm);
+		font-weight: 700;
+		color: var(--color-ink-2);
+	}
+
+	.board__amount {
+		margin: 0.25rem 0 0;
+		font-family: var(--font-display);
+		font-size: var(--fs-2xl);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.board__sub {
+		margin: 0;
+		font-size: var(--fs-sm);
+		color: var(--color-ink-2);
+	}
+
+	.board__bar {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 0.3rem;
+		margin: 0.9rem 0 0.5rem;
+	}
+
+	.board__bar span {
+		height: 0.4rem;
+		border-radius: 999px;
+		background: var(--color-line);
+	}
+
+	.board__bar .is-settled {
+		background: var(--color-settled-soft);
+	}
+
+	.board__bar .is-pending {
+		background: var(--color-pending);
+	}
+
+	.board__rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.board__rows li {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 0.75rem;
+		padding-block: 0.6rem;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.board__avatar {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 50%;
+		background: var(--color-petrol-50);
+		color: var(--color-petrol-700);
+		font-size: var(--fs-xs);
+		font-weight: 700;
+	}
+
+	.board__name {
+		font-weight: 600;
+	}
+
+	.board__state {
+		padding: 0.15rem 0.6rem;
+		border-radius: 999px;
+		font-size: var(--fs-xs);
+		font-weight: 700;
+	}
+
+	.board__state--settled {
+		background: color-mix(in srgb, var(--color-settled) 12%, transparent);
+		color: var(--color-settled);
+	}
+
+	.board__state--pending {
+		background: color-mix(in srgb, var(--color-pending) 18%, transparent);
+		color: #b45309;
+	}
+
+	.board__state--todo {
+		background: var(--color-page);
+		color: var(--color-ink-2);
+	}
+
+	figcaption {
+		max-width: 26rem;
+		margin-top: 1rem;
+		font-family: var(--font-display);
+		font-size: var(--fs-lg);
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	@media (min-width: 52rem) {
+		.ba__grid {
+			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+			gap: 3rem;
+		}
+
+		.ba__arrow {
+			width: 4rem;
+			height: 2px;
+		}
+
+		.ba__arrow::after {
+			left: auto;
+			right: -2px;
+			bottom: auto;
+			top: 50%;
+			translate: 0 -50%;
+			border: 6px solid transparent;
+			border-left: 9px solid var(--color-petrol-300);
+			border-right: 0;
+		}
+	}
+</style>
