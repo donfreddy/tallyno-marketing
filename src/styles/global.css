@@ -39,6 +39,23 @@
 :root {
   --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
   --max: 74rem;
+  --section-y: clamp(4rem, 3rem + 4vw, 6rem);
+
+  /* Type scale: every text size on the site is one of these. */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-title: clamp(2rem, 1.45rem + 2.3vw, 3rem);
+  --fs-display: clamp(2.5rem, 1.4rem + 4.6vw, 4.5rem);
+
+  /* Motion: one curve; movement 500ms, color and opacity 300ms. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --move: 500ms;
+  --fade: 300ms;
+
   color-scheme: light;
 }
 
@@ -59,7 +76,7 @@ body {
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 1.0625rem;
+  font-size: var(--fs-base);
   line-height: 1.6;
   font-feature-settings: "tnum" 0;
   -webkit-font-smoothing: antialiased;
@@ -76,6 +93,45 @@ h3 {
 
 p {
   text-wrap: pretty;
+}
+
+/* One look for every section: title, then one short line. */
+.section {
+  padding-block: var(--section-y);
+}
+
+.section-title {
+  margin: 0;
+  max-width: 20ch;
+  font-size: var(--fs-title);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.section-lead {
+  max-width: 34rem;
+  margin: 0.9rem 0 0;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+
+/* Sections rise into view once. Without JS, or with reduced motion, they
+   are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 700ms var(--ease),
+      transform 700ms var(--ease);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  html.js .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 :focus-visible {
