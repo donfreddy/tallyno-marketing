@@ -16,6 +16,13 @@ export const site = {
   studio: { name: "Lehmora Labs", url: "https://lehmora.com" },
 } as const;
 
+/** Tallyno's social accounts: the handle is "tallyno" on every network. */
+export const social = [
+  { name: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/company/tallyno" },
+  { name: "TikTok", icon: "tiktok", url: "https://www.tiktok.com/@tallyno" },
+  { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/tallyno" },
+] as const;
+
 export const stores = {
   // Package id from tallyno-mobile/android/app/build.gradle.kts.
   android: "https://play.google.com/store/apps/details?id=com.lehmora.tallyno",
