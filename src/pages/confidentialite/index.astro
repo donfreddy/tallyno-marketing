@@ -3,7 +3,8 @@ import LegalLayout from "../../layouts/LegalLayout.astro";
 import { site } from "../../config";
 
 /*
- * Claims checked against the code (tallyno-api, tallyno-mobile) on 16 November 2026:
+ * Claims checked against the code (tallyno-api, tallyno-mobile) on 16 November 2026,
+ * identity documents on 17 December 2026:
  * - phone sign-in and SMS codes through Firebase Auth; push through Firebase Messaging;
  * - analytics through PostHog (opaque user id only, never a name or a number) and
  *   Firebase Analytics;
@@ -22,7 +23,14 @@ import { site } from "../../config";
  * - share links: 7-day token, levels SOCIAL / DETAILED / PRIVATE;
  * - account deletion in the app (SMS check, blockers, "Ancien membre",
  *   domain events scrubbed, sessions closed, number quarantined 180 days,
- *   optional reason stored without the user id).
+ *   optional reason stored without the user id);
+ * - identity documents (tontine): kind and number recorded by the president or
+ *   the treasurer, optional, no photo; number encrypted AES-256-GCM with a key
+ *   kept apart from the database, last 4 characters in clear; full number to
+ *   the bureau and the member only, others see "Pièce vérifiée", contract PDF
+ *   says "Vérifiée"; bureau sheet (xlsx) with full numbers, bureau only;
+ *   deleted by the bureau, when the member leaves owing nothing, or with the
+ *   account; kept while a debt or a fine is unpaid.
  * Not verifiable in the code, to confirm before launch: encryption at rest
  * (depends on the hosting), the SMS provider finally chosen.
  */
@@ -32,7 +40,7 @@ const mail = `mailto:${site.email}`;
 <LegalLayout
 	title="Politique de confidentialité"
 	description="Quelles données Tallyno collecte, pourquoi, avec qui elles sont partagées, combien de temps elles sont gardées et comment supprimer ton compte."
-	updated="16 novembre 2026"
+	updated="17 décembre 2026"
 	route="privacy"
 >
 	<h2>1. Qui sommes-nous</h2>
@@ -59,6 +67,11 @@ const mail = `mailto:${site.email}`;
 			la confirmation par code SMS.
 		</li>
 		<li>
+			<strong>Ta pièce d'identité</strong>, si le bureau de ta tontine l'enregistre : le type de pièce (CNI,
+			récépissé, passeport, carte de séjour) et son numéro, saisis par le président ou le trésorier après avoir vu la
+			pièce. C'est facultatif. Nous ne gardons aucune photo de pièce.
+		</li>
+		<li>
 			<strong>Tes appareils connectés</strong> : un identifiant d'appareil, son nom (par exemple « iPhone 14 »), la date
 			de connexion et la dernière activité, pour te montrer tes appareils et te permettre de les déconnecter.
 		</li>
@@ -79,8 +92,8 @@ const mail = `mailto:${site.email}`;
 	<h3>Les personnes qui n'ont pas Tallyno</h3>
 	<p>
 		Quand tu ajoutes dans un groupe quelqu'un qui n'a pas l'application, tu nous donnes son nom et son numéro. Nous lui
-		envoyons un SMS pour lui dire qu'il a été ajouté et l'inviter. Cette personne peut nous écrire pour que ses données
-		soient retirées.
+		envoyons un SMS pour lui dire qu'il a été ajouté et l'inviter. Dans une tontine, le bureau peut aussi enregistrer
+		le numéro de sa pièce d'identité. Cette personne peut nous écrire pour que ses données soient retirées.
 	</p>
 
 	<h3>Ton répertoire</h3>
@@ -105,6 +118,10 @@ const mail = `mailto:${site.email}`;
 			T'envoyer des notifications liées à tes groupes : dans l'application et par notification. Un SMS est envoyé pour
 			inviter une personne sans compte, et pour un rappel important si tu ne reçois pas les notifications.
 		</li>
+		<li>
+			Permettre au bureau d'une tontine de garder le numéro de la pièce d'identité des membres, pour pouvoir retrouver
+			un membre qui ne paie plus ce qu'il doit.
+		</li>
 		<li>Encaisser le Pass et l'activer pour ta tontine.</li>
 		<li>Protéger les comptes et le parrainage contre la fraude.</li>
 		<li>Améliorer Tallyno à partir de statistiques d'usage.</li>
@@ -119,13 +136,20 @@ const mail = `mailto:${site.email}`;
 		exemple quand tu es le bénéficiaire du tour ou le trésorier de la tontine.
 	</p>
 	<p>
+		Le numéro de ta pièce d'identité n'est visible que par toi, le président et le trésorier de la tontine. Les autres
+		membres voient seulement que ta pièce a été vérifiée. Le président et le trésorier peuvent télécharger une fiche
+		qui réunit les pièces des membres de la tontine, numéros complets compris ; ils en sont responsables quand elle
+		quitte l'application.
+	</p>
+	<p>
 		Quand un membre partage un lien de récap, par exemple sur WhatsApp, toute personne qui reçoit ce lien peut ouvrir
 		le récap pendant 7 jours, sans compte. Selon le niveau choisi au moment du partage, le récap montre les noms
 		seuls, les montants de chacun, ou uniquement la part de la personne qui l'ouvre.
 	</p>
 	<p>
 		Un membre peut aussi partager le bilan d'un cycle (PDF ou tableur) ou le contrat d'honneur (PDF). Ces documents
-		contiennent les noms et les montants du groupe, jamais les numéros de téléphone.
+		contiennent les noms et les montants du groupe, jamais les numéros de téléphone ni les numéros de pièce
+		d'identité.
 	</p>
 	<p>Nous faisons appel à des prestataires techniques, tenus à la confidentialité :</p>
 	<ul>
@@ -143,6 +167,10 @@ const mail = `mailto:${site.email}`;
 		<li>Tes données sont gardées tant que ton compte existe.</li>
 		<li>Un lien de récap expire au bout de 7 jours.</li>
 		<li>
+			Le numéro de ta pièce d'identité est effacé quand le bureau le supprime, quand tu quittes la tontine sans rien
+			devoir, ou avec ton compte. Tant qu'une dette ou une amende reste à régler, il est gardé.
+		</li>
+		<li>
 			Après la suppression de ton compte, ton numéro reste bloqué pendant 180 jours : personne ne peut créer de compte
 			avec. Cela évite qu'un numéro remis en circulation par l'opérateur donne accès à ton historique.
 		</li>
@@ -151,7 +179,8 @@ const mail = `mailto:${site.email}`;
 
 	<h2>6. Sécurité</h2>
 	<p>
-		Les échanges entre l'application et nos serveurs sont chiffrés (HTTPS). Les actions sensibles, comme accepter un
+		Les échanges entre l'application et nos serveurs sont chiffrés (HTTPS). Les numéros de pièce d'identité sont en
+		plus chiffrés sur nos serveurs, avec une clé gardée à part de la base de données. Les actions sensibles, comme accepter un
 		contrat d'honneur ou supprimer ton compte, demandent un code reçu par SMS. Tallyno ne détient ni ne transfère
 		l'argent des groupes : même en cas d'incident, il n'y a pas de cotisations à détourner chez nous.
 	</p>

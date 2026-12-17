@@ -13,7 +13,7 @@ const mail = `mailto:${site.email}`;
 <LegalLayout
 	title="Privacy policy"
 	description="What data Tallyno collects, why, who it is shared with, how long it is kept and how to delete your account."
-	updated="16 November 2026"
+	updated="17 December 2026"
 	lang="en"
 	route="privacy"
 >
@@ -37,6 +37,11 @@ const mail = `mailto:${site.email}`;
 			the confirmation by SMS code.
 		</li>
 		<li>
+			<strong>Your identity document</strong>, in a njangi whose bureau chooses to record it: the kind of document
+			(national ID card, receipt, passport, residence permit) and its number, entered by the president or the treasurer
+			after seeing the document. It is optional. We keep no photo of any document.
+		</li>
+		<li>
 			<strong>Your signed-in devices</strong>: a device identifier, its name (for example "iPhone 14"), the sign-in date
 			and the last activity, to show you your devices and let you sign them out.
 		</li>
@@ -55,7 +60,8 @@ const mail = `mailto:${site.email}`;
 	<h3>People who don't have Tallyno</h3>
 	<p>
 		When you add someone who doesn't have the app to a group, you give us their name and number. We send them an SMS to
-		tell them they have been added and to invite them. This person can write to us to have their data removed.
+		tell them they have been added and to invite them. In a njangi, the bureau may also record the number of their
+		identity document. This person can write to us to have their data removed.
 	</p>
 
 	<h3>Your contacts</h3>
@@ -80,6 +86,10 @@ const mail = `mailto:${site.email}`;
 			To send you notifications about your groups: in the app and as push notifications. An SMS is sent to invite a
 			person without an account, and for an important reminder if you don't receive notifications.
 		</li>
+		<li>
+			To let a njangi's bureau keep the identity document number of its members, so a member who stops paying what
+			they owe can be found.
+		</li>
 		<li>To take payment for the Pass and activate it for your njangi.</li>
 		<li>To protect accounts and referrals against fraud.</li>
 		<li>To improve Tallyno from usage statistics.</li>
@@ -94,13 +104,18 @@ const mail = `mailto:${site.email}`;
 		example when you are the beneficiary of the round or the njangi's treasurer.
 	</p>
 	<p>
+		Your identity document number is only visible to you, the president and the treasurer of the njangi. The other
+		members only see that your document was checked. The president and the treasurer can download a sheet listing the
+		members' documents, full numbers included; they are responsible for it once it leaves the app.
+	</p>
+	<p>
 		When a member shares a recap link, for example on WhatsApp, anyone who receives the link can open the recap for 7
 		days, without an account. Depending on the level chosen when sharing, the recap shows the names only, everyone's
 		amounts, or only the share of the person opening it.
 	</p>
 	<p>
 		A member can also share a cycle summary (PDF or spreadsheet) or the contract of honour (PDF). These documents
-		contain the group's names and amounts, never phone numbers.
+		contain the group's names and amounts, never phone numbers or identity document numbers.
 	</p>
 	<p>We use technical providers, bound by confidentiality:</p>
 	<ul>
@@ -116,6 +131,10 @@ const mail = `mailto:${site.email}`;
 		<li>Your data is kept for as long as your account exists.</li>
 		<li>A recap link expires after 7 days.</li>
 		<li>
+			Your identity document number is erased when the bureau deletes it, when you leave the njangi owing nothing, or
+			with your account. While a debt or a fine is unpaid, it is kept.
+		</li>
+		<li>
 			After your account is deleted, your number stays blocked for 180 days: nobody can create an account with it. This
 			prevents a number put back into circulation by the operator from giving access to your history.
 		</li>
@@ -124,7 +143,8 @@ const mail = `mailto:${site.email}`;
 
 	<h2>6. Security</h2>
 	<p>
-		Exchanges between the app and our servers are encrypted (HTTPS). Sensitive actions, such as accepting a contract of
+		Exchanges between the app and our servers are encrypted (HTTPS). Identity document numbers are also encrypted on
+		our servers, with a key kept apart from the database. Sensitive actions, such as accepting a contract of
 		honour or deleting your account, require a code received by SMS. Tallyno does not hold or transfer the groups'
 		money: even in the event of an incident, there are no contributions with us to divert.
 	</p>
