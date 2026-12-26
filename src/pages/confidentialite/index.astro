@@ -20,7 +20,11 @@ import { site } from "../../config";
  *   SHA-256 of the terms accepted; the PDF has no phone numbers;
  * - Pass: paid on the Payunit page; Tallyno stores amount, status, reference;
  * - referral: code, referrer and how (invite link, ghost number, code), credits;
- * - share links: 7-day token, levels SOCIAL / DETAILED / PRIVATE;
+ * - share links: token alive 7 days, or a week after a round's date if later
+ *   (linkExpiry); levels SOCIAL / DETAILED / PRIVATE; every level shows the
+ *   payee's Mobile Money number (payer of an expense, round payee, MAMBO
+ *   treasurer); PRIVATE shows the share of a name picked freely from the list,
+ *   or of the person a personal link was made for (checked 26 December 2026);
  * - account deletion in the app (SMS check, blockers, "Ancien membre",
  *   domain events scrubbed, sessions closed, number quarantined 180 days,
  *   optional reason stored without the user id);
@@ -146,7 +150,9 @@ const mail = `mailto:${site.email}`;
 	<p>
 		Les membres de tes groupes voient ce que le groupe partage : ton nom, tes dépenses, tes cotisations, tes soldes et
 		tes amendes dans ce groupe. Ton numéro Mobile Money n'est montré qu'aux membres qui ont de l'argent à te verser, par
-		exemple quand tu es le bénéficiaire du tour ou le trésorier de la tontine.
+		exemple quand tu es le bénéficiaire du tour ou le trésorier de la tontine. Il apparaît aussi sur les liens de
+		récap : toute personne qui ouvre le récap d'une dépense que tu as avancée, ou d'un tour que tu reçois ou que tu
+		collectes comme trésorier, voit ton numéro tant que le lien est valide.
 	</p>
 	<p>
 		Le numéro de ta pièce d'identité n'est visible que par toi, le président et le trésorier de la tontine. Les autres
@@ -156,8 +162,10 @@ const mail = `mailto:${site.email}`;
 	</p>
 	<p>
 		Quand un membre partage un lien de récap, par exemple sur WhatsApp, toute personne qui reçoit ce lien peut ouvrir
-		le récap pendant 7 jours, sans compte. Selon le niveau choisi au moment du partage, le récap montre les noms
-		seuls, les montants de chacun, ou uniquement la part de la personne qui l'ouvre.
+		le récap tant que le lien est valide, sans compte. Selon le niveau choisi au moment du partage, le récap montre
+		les noms seuls, les montants de chacun, ou la part d'une seule personne : celle dont le nom est choisi à
+		l'ouverture, dans la liste des membres de la dépense, ou celle à qui un lien personnel a été envoyé. Le nom choisi
+		n'est pas vérifié : qui tient le lien peut voir la part de n'importe quel membre de la liste.
 	</p>
 	<p>
 		Un membre peut aussi partager le bilan d'un cycle (PDF ou tableur) ou le contrat d'honneur (PDF). Ces documents
@@ -178,7 +186,7 @@ const mail = `mailto:${site.email}`;
 	<h2>5. Combien de temps nous les gardons</h2>
 	<ul>
 		<li>Tes données sont gardées tant que ton compte existe.</li>
-		<li>Un lien de récap expire au bout de 7 jours.</li>
+		<li>Un lien de récap expire au bout de 7 jours, ou une semaine après la date d'un tour si c'est plus tard.</li>
 		<li>
 			Le numéro de ta pièce d'identité est effacé quand le bureau le supprime, quand tu quittes la tontine sans rien
 			devoir, ou avec ton compte. Tant qu'une dette ou une amende reste à régler, il est gardé.

@@ -110,7 +110,9 @@ const mail = `mailto:${site.email}`;
 	<p>
 		The members of your groups see what the group shares: your name, your expenses, your contributions, your balances
 		and your fines in that group. Your Mobile Money number is only shown to members who have money to pay you, for
-		example when you are the beneficiary of the round or the njangi's treasurer.
+		example when you are the beneficiary of the round or the njangi's treasurer. It also shows on recap links: anyone
+		who opens the recap of an expense you paid for, or of a round you receive or collect as treasurer, sees your
+		number while the link is valid.
 	</p>
 	<p>
 		Your identity document number is only visible to you, the president and the treasurer of the njangi. The other
@@ -118,9 +120,11 @@ const mail = `mailto:${site.email}`;
 		members' documents, full numbers included; they are responsible for it once it leaves the app.
 	</p>
 	<p>
-		When a member shares a recap link, for example on WhatsApp, anyone who receives the link can open the recap for 7
-		days, without an account. Depending on the level chosen when sharing, the recap shows the names only, everyone's
-		amounts, or only the share of the person opening it.
+		When a member shares a recap link, for example on WhatsApp, anyone who receives the link can open the recap while
+		the link is valid, without an account. Depending on the level chosen when sharing, the recap shows the names only,
+		everyone's amounts, or the share of one person: the one whose name is picked on opening, from the list of the
+		expense's members, or the one a personal link was sent to. The name picked is not checked: whoever holds the link
+		can see the share of any member on the list.
 	</p>
 	<p>
 		A member can also share a cycle summary (PDF or spreadsheet) or the contract of honour (PDF). These documents
@@ -138,7 +142,7 @@ const mail = `mailto:${site.email}`;
 	<h2>5. How long we keep it</h2>
 	<ul>
 		<li>Your data is kept for as long as your account exists.</li>
-		<li>A recap link expires after 7 days.</li>
+		<li>A recap link expires after 7 days, or a week after a round's date if that is later.</li>
 		<li>
 			Your identity document number is erased when the bureau deletes it, when you leave the njangi owing nothing, or
 			with your account. While a debt or a fine is unpaid, it is kept.
