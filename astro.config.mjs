@@ -8,12 +8,14 @@ import { site } from "./src/config.ts";
 export default defineConfig({
   site: site.url,
   trailingSlash: "always",
-  // Old Nuxt routes, still linked from the stores and the API (upgradeUrl).
+  // Old Nuxt routes still linked from the stores, and /tarifs, the API's
+  // upgradeUrl. No pricing section while pricing is off: both go home.
   redirects: {
     "/privacy": "/confidentialite/",
     "/terms": "/conditions/",
     "/download": "/telecharger/",
     "/pricing": "/",
+    "/tarifs": "/",
   },
   integrations: [
     // Store hand-offs, invite pages and the English 404 stay out. Both
