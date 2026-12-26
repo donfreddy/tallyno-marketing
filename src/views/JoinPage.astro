@@ -64,15 +64,15 @@ const copy = {
 			<div class="join__invite">
 				<h1>{copy.heading}</h1>
 				<p>{copy.text}</p>
-				<a class="join__open" id="join-open" href={path("download", lang)}>{copy.open}</a>
+				<a class="join__open" id="join-open" href={path("download", lang)} data-track="open_app_click" data-pos="join">{copy.open}</a>
 				<p class="join__later">{copy.later}</p>
-				<StoreButtons tone="dark" lang={lang} />
+				<StoreButtons tone="dark" lang={lang} position="join" />
 			</div>
 
 			<div class="join__broken">
 				<h1>{copy.brokenHeading}</h1>
 				<p>{copy.brokenText}</p>
-				<a class="join__open" href={home}>{copy.discover}</a>
+				<a class="join__open" href={home} data-track="cta_click" data-pos="join_broken" data-target="home">{copy.discover}</a>
 			</div>
 		</div>
 	</main>

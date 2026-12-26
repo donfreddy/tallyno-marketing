@@ -25,13 +25,23 @@ pnpm og        # renders og/*.html to public/og-*.jpg with headless Chrome
 - `src/components/`: the home page blocks and shared pieces (header, footer, store buttons).
 - `public/.well-known/`: `assetlinks.json` and `apple-app-site-association`, so invite links open the app.
 - `astro.config.mjs`: old routes redirected (`/privacy`, `/terms`, `/download`, `/pricing`, `/tarifs`) and the sitemap filter.
-- `vercel.json`: language redirect of `/` and the rewrite of `/join/<token>` (with or without a final `/`) to the invite page.
+- `vercel.json`: language redirect of `/`, the short links `/wa` and `/recap` (to `/?via=wa`, `/?via=recap`), and the rewrite of `/join/<token>` (with or without a final `/`) to the invite page.
+- `src/components/Analytics.astro`: page views and taps sent to PostHog, see below.
+
+## Analytics
+
+Our own small script, no PostHog library: page views and taps on elements marked `data-track="<event>"` (with `data-pos` for where, `data-target` for what), no cookie, no storage, a random id per page. Invite tokens are cut from the path. The provenance of a link written by the app comes as `?via=<code>`: `wa` (WhatsApp signature), `recap` (year recap), `sms` (invite SMS), `web` (recap pages).
+
+Build variables (Vercel project settings), read at build time:
+
+- `PUBLIC_POSTHOG_KEY`: the PostHog project key. Empty means no script at all.
+- `PUBLIC_POSTHOG_HOST`: defaults to `https://us.i.posthog.com`.
 
 ## Rules
 
 - The site only promises what the app does today. Check the copy when an app release changes a feature.
 - Every page exists in French and English.
-- No tracking cookie, no pop-up.
+- No cookie, no pop-up. A new tracked button gets `data-track`, never a library.
 
 ## Deploy
 

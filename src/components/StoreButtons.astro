@@ -7,9 +7,11 @@ interface Props {
 	lang?: Lang;
 	/** On the download page: the Android button gets the file itself. */
 	direct?: boolean;
+	/** Where on the site the buttons sit, sent with each tap (Analytics). */
+	position: string;
 }
 
-const { tone = "light", lang = "fr", direct = false } = Astro.props;
+const { tone = "light", lang = "fr", direct = false, position } = Astro.props;
 
 const copy = {
 	fr: {
@@ -44,11 +46,13 @@ const androidHref = stores.android.open
 		? stores.androidApk
 		: path("download", lang);
 const iosHref = stores.ios.open ? stores.ios.url : contactUrl(copy.notifyMessage, copy.notifySubject);
+const androidTarget = stores.android.open ? "play" : direct ? "apk" : "download";
+const iosTarget = stores.ios.open ? "app_store" : "notify";
 ---
 
 <!-- The script in Layout sets html[data-os]; the visitor's own store moves first. -->
 <div class:list={["stores", `stores--${tone}`]}>
-	<a class="store store--android" href={androidHref} data-store="android">
+	<a class="store store--android" href={androidHref} data-store="android" data-track="store_click" data-pos={position} data-target={androidTarget}>
 		{stores.android.open ? (
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.6L21 12.6c.4-.2.4-.9 0-1.1L4.9 2.2c-.4-.2-.9.1-.9.6Z" /></svg>
 		) : (
@@ -60,7 +64,7 @@ const iosHref = stores.ios.open ? stores.ios.url : contactUrl(copy.notifyMessage
 		<span><small>{copy.beta}</small>{copy.downloadAndroid}</span>
 		)}
 	</a>
-	<a class:list={["store store--ios", { "store--notify": !stores.ios.open }]} href={iosHref} data-store="ios">
+	<a class:list={["store store--ios", { "store--notify": !stores.ios.open }]} href={iosHref} data-store="ios" data-track="store_click" data-pos={position} data-target={iosTarget}>
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3ZM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" /></svg>
 		{stores.ios.open ? (
 		<span><small>{copy.ios}</small>{copy.appStore}</span>

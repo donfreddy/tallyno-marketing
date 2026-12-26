@@ -57,7 +57,7 @@ const download = path("download", lang);
 		</nav>
 
 		<div class="header__actions">
-			<a class="header__cta" href={download}>{copy.cta}</a>
+			<a class="header__cta" href={download} data-track="cta_click" data-pos="header" data-target="download">{copy.cta}</a>
 			<button
 				class="header__toggle"
 				type="button"
@@ -88,7 +88,7 @@ const download = path("download", lang);
 				))
 			}
 		</ul>
-		<a class="menu__cta" href={download} style={`--i: ${copy.links.length}`}>{copy.menuCta}</a>
+		<a class="menu__cta" href={download} data-track="cta_click" data-pos="menu" data-target="download" style={`--i: ${copy.links.length}`}>{copy.menuCta}</a>
 	</nav>
 </div>
 

@@ -31,6 +31,10 @@ import { site } from "../../config";
  *   says "Vérifiée"; bureau sheet (xlsx) with full numbers, bureau only;
  *   deleted by the bureau, when the member leaves owing nothing, or with the
  *   account; kept while a debt or a fine is unpaid.
+ * - websites (tallyno.com, recap pages), 26 December 2026: page views and
+ *   button taps sent to PostHog by our own script, no cookie, no storage,
+ *   a random id per page, invite and recap tokens stripped from the path,
+ *   nothing when the browser sends Global Privacy Control or Do Not Track.
  * Not verifiable in the code, to confirm before launch: encryption at rest
  * (depends on the hosting), the SMS provider finally chosen.
  */
@@ -40,7 +44,7 @@ const mail = `mailto:${site.email}`;
 <LegalLayout
 	title="Politique de confidentialité"
 	description="Quelles données Tallyno collecte, pourquoi, avec qui elles sont partagées, combien de temps elles sont gardées et comment supprimer ton compte."
-	updated="17 décembre 2026"
+	updated="26 décembre 2026"
 	route="privacy"
 >
 	<h2>1. Qui sommes-nous</h2>
@@ -102,6 +106,15 @@ const mail = `mailto:${site.email}`;
 		montrer lesquels ont déjà Tallyno, elle envoie leurs numéros à nos serveurs, qui les comparent aux comptes existants
 		et ne les gardent pas. Les noms de tes contacts ne quittent pas ton téléphone. Cet accès n'est demandé que si tu
 		utilises cette fonction, et tu peux le refuser.
+	</p>
+
+	<h3>Nos sites</h3>
+	<p>
+		Sur tallyno.com et sur les pages de récap, nous comptons les visites et les boutons touchés : la page, le site d'où
+		tu arrives, le type de téléphone, la langue, et pour un lien partagé depuis l'application, d'où il vient (WhatsApp,
+		SMS). Ces chiffres passent par PostHog, qui voit aussi l'adresse de ta connexion et en déduit le pays. Aucun cookie,
+		rien n'est gardé sur ton téléphone : nous ne savons ni qui tu es, ni si tu es déjà venu. Le lien d'une invitation ou
+		d'un récap n'est jamais envoyé. Si ton navigateur demande à ne pas être suivi, rien n'est compté.
 	</p>
 
 	<h3>Ce que nous ne collectons pas</h3>
