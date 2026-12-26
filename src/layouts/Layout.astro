@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Analytics from "../components/Analytics.astro";
 import { site } from "../config";
 import { langs, ogLocales, otherLang, path, type Lang, type Route } from "../i18n";
 
@@ -83,6 +84,7 @@ const alternates = route
 				document.documentElement.classList.add("js");
 			})();
 		</script>
+		<Analytics />
 		<slot name="head" />
 	</head>
 	<body>
