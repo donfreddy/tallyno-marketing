@@ -17,17 +17,17 @@
   ],
   "rewrites": [
     {
-      "source": "/join/:token+",
+      "source": "/join/(.+)",
       "has": [{ "type": "cookie", "key": "lang", "value": { "eq": "en" } }],
       "destination": "/en/join/index.html"
     },
     {
-      "source": "/join/:token+",
+      "source": "/join/(.+)",
       "has": [{ "type": "header", "key": "accept-language", "value": { "pre": "en" } }],
       "missing": [{ "type": "cookie", "key": "lang" }],
       "destination": "/en/join/index.html"
     },
-    { "source": "/join/:token+", "destination": "/join/index.html" }
+    { "source": "/join/(.+)", "destination": "/join/index.html" }
   ],
   "headers": [
     {
