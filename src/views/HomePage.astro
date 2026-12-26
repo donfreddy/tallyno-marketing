@@ -11,7 +11,7 @@ import Expenses from "../components/Expenses.astro";
 import Faq from "../components/Faq.astro";
 import FinalCta from "../components/FinalCta.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { site, stores } from "../config";
+import { site } from "../config";
 import { path, type Lang } from "../i18n";
 
 interface Props {
@@ -69,7 +69,8 @@ const structuredData = {
 			operatingSystem: "ANDROID",
 			applicationCategory: "FinanceApplication",
 			inLanguage: lang,
-			downloadUrl: stores.android,
+			// The download page: it always works, whatever the stores' state.
+			downloadUrl: new URL(path("download", lang), site.url).href,
 			offers: { "@type": "Offer", price: "0", priceCurrency: "XAF" },
 			publisher: { "@id": `${site.url}/#organization` },
 		},

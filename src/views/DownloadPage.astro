@@ -3,7 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import Logo from "../components/Logo.astro";
 import StoreButtons from "../components/StoreButtons.astro";
 import QrCode from "../components/QrCode.astro";
-import { stores } from "../config";
+import { contactUrl, stores } from "../config";
 import { path, type Lang } from "../i18n";
 
 interface Props {
@@ -16,33 +16,67 @@ const home = path("home", lang);
 const copy = {
 	fr: {
 		title: "Télécharger Tallyno",
-		description: "Installe Tallyno sur Android ou iPhone et suis ta tontine sans cahier ni captures d'écran.",
+		description: "Installe Tallyno sur Android et suis ta tontine sans cahier ni captures d'écran.",
 		home: "Accueil Tallyno",
-		heading: "Installe Tallyno",
-		text: "Choisis ta boutique. Sur ordinateur, scanne le code avec ton téléphone.",
-		qr: "Ce code ouvre la bonne boutique selon ton téléphone.",
+		heading: stores.android.open ? "Installe Tallyno" : "Installe Tallyno sur ton Android",
+		text: stores.android.open
+			? "Choisis ta boutique. Sur ordinateur, scanne le code avec ton téléphone."
+			: "Tallyno arrive bientôt sur Google Play. En attendant, télécharge l'appli ici : trois étapes, une minute.",
+		stepsLabel: "Comment l'installer",
+		steps: [
+			"Touche « Télécharger ».",
+			"Ouvre le fichier.",
+			"Si ton téléphone demande une autorisation, accepte : l'appli vient de nous.",
+		],
+		help: "Un souci ?",
+		helpLink: "Écris-nous, on t'aide.",
+		helpWhatsApp: "Écris-nous sur WhatsApp, on t'aide.",
+		helpMessage: "Bonjour ! J'essaie d'installer Tallyno sur mon Android et je bloque.",
+		helpSubject: "Installer Tallyno",
+		qr: stores.android.open
+			? "Ce code ouvre la bonne boutique selon ton téléphone."
+			: "Sur ordinateur, scanne ce code avec ton téléphone pour ouvrir cette page.",
 		back: "Découvrir Tallyno",
 	},
 	en: {
 		title: "Download Tallyno",
-		description: "Install Tallyno on Android or iPhone and track your njangi without a notebook or screenshots.",
+		description: "Install Tallyno on Android and track your njangi without a notebook or screenshots.",
 		home: "Tallyno home",
-		heading: "Install Tallyno",
-		text: "Pick your store. On a computer, scan the code with your phone.",
-		qr: "This code opens the right store for your phone.",
+		heading: stores.android.open ? "Install Tallyno" : "Install Tallyno on your Android",
+		text: stores.android.open
+			? "Pick your store. On a computer, scan the code with your phone."
+			: "Tallyno is coming soon to Google Play. Until then, download the app here: three steps, one minute.",
+		stepsLabel: "How to install it",
+		steps: [
+			"Tap \u201cDownload\u201d.",
+			"Open the file.",
+			"If your phone asks for permission, allow it: the app comes from us.",
+		],
+		help: "Stuck?",
+		helpLink: "Write to us, we will help.",
+		helpWhatsApp: "Write to us on WhatsApp, we will help.",
+		helpMessage: "Hello! I am trying to install Tallyno on my Android and I am stuck.",
+		helpSubject: "Installing Tallyno",
+		qr: stores.android.open
+			? "This code opens the right store for your phone."
+			: "On a computer, scan this code with your phone to open this page.",
 		back: "Discover Tallyno",
 	},
 }[lang];
+
+const helpHref = contactUrl(copy.helpMessage, copy.helpSubject);
+const helpText = helpHref.startsWith("https://wa.me/") ? copy.helpWhatsApp : copy.helpLink;
+// Phones go straight to an open store; while it is closed the page stays,
+// with the file, the steps and a way out.
+const redirect = { android: stores.android.open ? stores.android.url : null, ios: stores.ios.open ? stores.ios.url : null };
 ---
 
 <Layout title={copy.title} description={copy.description} lang={lang} route="download" noindex>
-	<!-- Phones go straight to their store; desktops and unknown devices stay on the page. -->
-	<script is:inline define:vars={{ stores }}>
+	<script is:inline define:vars={{ redirect }}>
 		var ua = navigator.userAgent || "";
 		var isIos = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-		if (/Android/i.test(ua)) location.replace(stores.android);
-		// Skipped while the App Store id is still a placeholder.
-		else if (isIos && !/idX+$/.test(stores.ios)) location.replace(stores.ios);
+		if (/Android/i.test(ua) && redirect.android) location.replace(redirect.android);
+		else if (isIos && redirect.ios) location.replace(redirect.ios);
 	</script>
 
 	<main class="get">
@@ -50,7 +84,15 @@ const copy = {
 			<a href={home} aria-label={copy.home}><Logo tone="light" size={34} /></a>
 			<h1>{copy.heading}</h1>
 			<p>{copy.text}</p>
-			<StoreButtons tone="dark" lang={lang} />
+			<StoreButtons tone="dark" lang={lang} direct />
+			{!stores.android.open && (
+			<ol class="get__steps" aria-label={copy.stepsLabel}>
+				{copy.steps.map((step, i) => (
+				<li><span class="get__num" aria-hidden="true">{i + 1}</span><span>{step}</span></li>
+				))}
+			</ol>
+			)}
+			<p class="get__help">{copy.help} <a href={helpHref}>{helpText}</a></p>
 			<div class="get__qr">
 				<QrCode label={copy.qr} lang={lang} />
 			</div>
@@ -98,6 +140,46 @@ const copy = {
 
 	:global(html[data-os="desktop"]) .get__qr {
 		display: block;
+	}
+
+	.get__steps {
+		display: grid;
+		gap: 0.75rem;
+		width: 100%;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+		text-align: left;
+	}
+
+	.get__steps li {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+		color: var(--color-petrol-50);
+	}
+
+	.get__num {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.14);
+		font-weight: 700;
+		font-size: var(--fs-sm);
+	}
+
+	.get__help {
+		font-size: 0.95rem;
+	}
+
+	.get__help a {
+		display: inline-block;
+		padding-block: 0.6rem;
+		color: #fff;
+		font-weight: 600;
 	}
 
 	.get__back {
