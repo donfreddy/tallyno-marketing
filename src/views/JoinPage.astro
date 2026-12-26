@@ -19,10 +19,16 @@ const copy = {
 		home: "Accueil Tallyno",
 		heading: "On t'invite dans un groupe",
 		text: "Tu as déjà Tallyno ? Ouvre l'invitation dans l'app pour rejoindre le groupe.",
+		named: "{name} t'invite dans {group}",
+		anonymous: "On t'invite dans {group}",
 		open: "Ouvrir dans Tallyno",
-		later: "Pas encore l'app ? Installe-la, puis reviens sur ce lien : il t'ajoutera au groupe.",
+		later: "Pas encore l'app ? Installe-la, puis rouvre ce lien. Ou copie-le : l'app te le demandera.",
+		copy: "Copier le lien",
+		copied: "Lien copié",
 		brokenHeading: "Ce lien d'invitation est incomplet",
 		brokenText: "Demande à la personne qui t'a invité de te le renvoyer.",
+		deadHeading: "Ce lien n'est plus valable",
+		deadText: "Demande-en un nouveau à la personne qui t'invite.",
 		discover: "Découvrir Tallyno",
 	},
 	en: {
@@ -32,10 +38,16 @@ const copy = {
 		home: "Tallyno home",
 		heading: "You're invited to a group",
 		text: "Already have Tallyno? Open the invitation in the app to join the group.",
+		named: "{name} invites you to {group}",
+		anonymous: "You're invited to {group}",
 		open: "Open in Tallyno",
-		later: "Don't have the app yet? Install it, then come back to this link: it will add you to the group.",
+		later: "Don't have the app yet? Install it, then open this link again. Or copy it: the app will ask for it.",
+		copy: "Copy the link",
+		copied: "Link copied",
 		brokenHeading: "This invitation link is incomplete",
 		brokenText: "Ask the person who invited you to send it again.",
+		deadHeading: "This link is no longer valid",
+		deadText: "Ask the person who invites you for a new one.",
 		discover: "Discover Tallyno",
 	},
 }[lang];
@@ -47,6 +59,11 @@ const copy = {
 	this page loads. This page is for everyone else; vercel.json rewrites every
 	/join/<token> here (the English page when the browser asks for English), and
 	the token is read from the address.
+
+	The page then reads the public preview of the link through
+	/invite-preview/<token> (vercel.json proxies it to the API, same origin, no
+	CORS): who invites, and the group. A link the API no longer knows says so;
+	any other failure keeps the generic text.
 -->
 <Layout
 	title={copy.title}
@@ -62,11 +79,18 @@ const copy = {
 			<a href={home} aria-label={copy.home}><Logo tone="light" size={34} /></a>
 
 			<div class="join__invite">
-				<h1>{copy.heading}</h1>
+				<h1 id="join-heading">{copy.heading}</h1>
 				<p>{copy.text}</p>
 				<a class="join__open" id="join-open" href={path("download", lang)} data-track="open_app_click" data-pos="join">{copy.open}</a>
 				<p class="join__later">{copy.later}</p>
+				<button class="join__copy" id="join-copy" type="button" data-track="copy_click" data-pos="join" hidden>{copy.copy}</button>
 				<StoreButtons tone="dark" lang={lang} position="join" />
+			</div>
+
+			<div class="join__dead">
+				<h1>{copy.deadHeading}</h1>
+				<p>{copy.deadText}</p>
+				<a class="join__open" href={home} data-track="cta_click" data-pos="join_dead" data-target="home">{copy.discover}</a>
 			</div>
 
 			<div class="join__broken">
@@ -77,7 +101,7 @@ const copy = {
 		</div>
 	</main>
 
-	<script is:inline>
+	<script is:inline define:vars={{ named: copy.named, anonymous: copy.anonymous, copied: copy.copied }}>
 		(function () {
 			// /join/<token>/ (or /en/join/<token>/): the API issues UUIDs, anything else is a broken link.
 			var match = location.pathname.match(/^\/(?:en\/)?join\/([A-Za-z0-9-]{8,})\/?$/);
@@ -86,7 +110,58 @@ const copy = {
 				main.dataset.state = "broken";
 				return;
 			}
-			document.getElementById("join-open").href = "tallyno://join/" + encodeURIComponent(match[1]);
+			var token = match[1];
+			document.getElementById("join-open").href = "tallyno://join/" + encodeURIComponent(token);
+
+			// "Or copy it": the address the app recognises, whatever the page's language.
+			var copy = document.getElementById("join-copy");
+			if (navigator.clipboard && window.isSecureContext) {
+				copy.hidden = false;
+				copy.addEventListener("click", function () {
+					navigator.clipboard.writeText("https://tallyno.com/join/" + token).then(function () {
+						copy.textContent = copied;
+					});
+				});
+			}
+
+			// Who invites, and the group. Only an answer of the API itself says
+			// the link is dead: a proxy or network failure keeps the generic text.
+			var controller = window.AbortController ? new AbortController() : null;
+			var timer = setTimeout(function () {
+				if (controller) controller.abort();
+			}, 6000);
+			fetch("/invite-preview/" + encodeURIComponent(token), {
+				headers: { Accept: "application/json" },
+				signal: controller ? controller.signal : undefined,
+			})
+				.then(function (res) {
+					return res.json().then(
+						function (body) {
+							return { status: res.status, body: body };
+						},
+						function () {
+							return null;
+						},
+					);
+				})
+				.then(function (answer) {
+					clearTimeout(timer);
+					if (!answer || !answer.body) return;
+					if (answer.status === 404 && answer.body.status === "error") {
+						main.dataset.state = "dead";
+						return;
+					}
+					var data = answer.status === 200 && answer.body.status === "success" ? answer.body.data : null;
+					var group = data && typeof data.group_name === "string" ? data.group_name.trim() : "";
+					if (!group) return;
+					var inviter = typeof data.inviter_name === "string" ? data.inviter_name.trim().split(/\s+/)[0] : "";
+					document.getElementById("join-heading").textContent = (inviter ? named : anonymous)
+						.replace("{name}", inviter)
+						.replace("{group}", group);
+				})
+				.catch(function () {
+					clearTimeout(timer);
+				});
 		})();
 	</script>
 </Layout>
@@ -105,7 +180,8 @@ const copy = {
 
 	.join__card,
 	.join__invite,
-	.join__broken {
+	.join__broken,
+	.join__dead {
 		display: grid;
 		justify-items: center;
 		gap: 1.25rem;
@@ -113,8 +189,9 @@ const copy = {
 		text-align: center;
 	}
 
-	.join[data-state="invite"] .join__broken,
-	.join[data-state="broken"] .join__invite {
+	.join:not([data-state="invite"]) .join__invite,
+	.join:not([data-state="broken"]) .join__broken,
+	.join:not([data-state="dead"]) .join__dead {
 		display: none;
 	}
 
@@ -146,5 +223,24 @@ const copy = {
 	.join__later {
 		font-size: 0.95rem;
 		color: var(--color-petrol-200);
+	}
+
+	.join__copy {
+		padding: 0.6rem 1.2rem;
+		border: 1px solid var(--color-petrol-300);
+		border-radius: 999px;
+		background: transparent;
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.join__copy:hover {
+		background: var(--color-petrol-800);
+	}
+
+	.join__copy[hidden] {
+		display: none;
 	}
 </style>

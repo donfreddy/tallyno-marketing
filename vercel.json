@@ -18,6 +18,10 @@
   ],
   "rewrites": [
     {
+      "source": "/invite-preview/:token",
+      "destination": "https://api.tallyno.com/v1/invites/:token/preview"
+    },
+    {
       "source": "/join/(.+)",
       "has": [{ "type": "cookie", "key": "lang", "value": { "eq": "en" } }],
       "destination": "/en/join/index.html"
