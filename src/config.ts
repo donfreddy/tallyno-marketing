@@ -2,7 +2,8 @@
  * Everything that changes at launch lives here.
  *
  * Placeholders to replace before going live:
- * - `stores.ios`: the App Store id once the app is published.
+ * - `stores.ios.url`: the App Store id once the app is published.
+ * - `support.whatsapp`: the support number, once there is one.
  * - `public/.well-known/assetlinks.json`: holds the upload key (release builds
  *   for testers) and Freddy's debug key (local `flutter run`). At the first
  *   Play Console upload, add the Play app signing key (App integrity, App
@@ -25,12 +26,51 @@ export const social = [
   { name: "Facebook", icon: "facebook", url: "https://www.facebook.com/tallyno" },
 ] as const;
 
+/**
+ * One state per store. A closed store is never linked: the site says what
+ * really happens instead. When Google Play opens, set `android.open` to true;
+ * `/telecharger/` then sends Android phones straight to it again.
+ */
 export const stores = {
-  // Package id from tallyno-mobile/android/app/build.gradle.kts.
-  android: "https://play.google.com/store/apps/details?id=com.lehmora.tallyno",
-  // Placeholder: replace idXXXXXXXXXX with the App Store id.
-  ios: "https://apps.apple.com/cm/app/tallyno/idXXXXXXXXXX",
+  android: {
+    open: false,
+    // Package id from tallyno-mobile/android/app/build.gradle.kts.
+    url: "https://play.google.com/store/apps/details?id=com.lehmora.tallyno",
+  },
+  ios: {
+    open: false,
+    // Placeholder: replace idXXXXXXXXXX with the App Store id.
+    url: "https://apps.apple.com/cm/app/tallyno/idXXXXXXXXXX",
+  },
+  /**
+   * While Google Play is closed: the Android app (APK) on Google Drive, the
+   * same link as APP_STORE_URL_ANDROID on the API. For each new version,
+   * replace the file in Drive with "Manage versions" so this link stays.
+   */
+  androidApk:
+    "https://drive.google.com/file/d/13aQhDkKmRJJ0R-8DM4q0fPEE2m6khs42/view?usp=sharing",
 } as const;
+
+/**
+ * WhatsApp support number, digits only with the country code
+ * ("2376XXXXXXXX"). Empty: every "write to us on WhatsApp" becomes an email
+ * to `site.email`.
+ */
+export const support = {
+  whatsapp: "",
+} as const;
+
+/** A message to the team, prefilled: WhatsApp when a number is set. */
+export function contactUrl(message: string, subject: string): string {
+  if (support.whatsapp) {
+    return `https://wa.me/${support.whatsapp}?text=${encodeURIComponent(message)}`;
+  }
+  const query = `subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  return `mailto:${site.email}?${query}`;
+}
+
+/** Where the Android button goes on the download page itself. */
+export const androidDownload = stores.android.open ? stores.android.url : stores.androidApk;
 
 /**
  * Mirrors tallyno-api/src/config/pricing.config.ts and tallyno-api/PRICING.md.

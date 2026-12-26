@@ -1,40 +1,73 @@
 ---
-import { stores } from "../config";
-import type { Lang } from "../i18n";
+import { contactUrl, stores } from "../config";
+import { path, type Lang } from "../i18n";
 
 interface Props {
 	tone?: "dark" | "light";
 	lang?: Lang;
+	/** On the download page: the Android button gets the file itself. */
+	direct?: boolean;
 }
 
-const { tone = "light", lang = "fr" } = Astro.props;
-
-// Until the App Store id is real, the button says so instead of leading nowhere.
-const iosLive = !stores.ios.includes("XXXX");
+const { tone = "light", lang = "fr", direct = false } = Astro.props;
 
 const copy = {
-	fr: { android: "Disponible sur", ios: "Télécharger sur", soon: "Bientôt sur", appStore: "l'App Store" },
-	en: { android: "Get it on", ios: "Download on", soon: "Coming soon on", appStore: "the App Store" },
+	fr: {
+		android: "Disponible sur",
+		beta: "Version bêta",
+		downloadAndroid: "Télécharger pour Android",
+		ios: "Télécharger sur",
+		appStore: "l'App Store",
+		iosSoon: "Bientôt sur iPhone",
+		notify: "Préviens-moi",
+		notifyMessage: "Bonjour ! Préviens-moi quand Tallyno arrive sur iPhone.",
+		notifySubject: "Tallyno sur iPhone",
+	},
+	en: {
+		android: "Get it on",
+		beta: "Beta version",
+		downloadAndroid: "Download for Android",
+		ios: "Download on",
+		appStore: "the App Store",
+		iosSoon: "Coming soon on iPhone",
+		notify: "Let me know",
+		notifyMessage: "Hello! Let me know when Tallyno comes to iPhone.",
+		notifySubject: "Tallyno on iPhone",
+	},
 }[lang];
+
+// A closed store is never linked: Android gets the beta file (through the
+// download page and its steps), iPhone leaves a message.
+const androidHref = stores.android.open
+	? stores.android.url
+	: direct
+		? stores.androidApk
+		: path("download", lang);
+const iosHref = stores.ios.open ? stores.ios.url : contactUrl(copy.notifyMessage, copy.notifySubject);
 ---
 
 <!-- The script in Layout sets html[data-os]; the visitor's own store moves first. -->
 <div class:list={["stores", `stores--${tone}`]}>
-	<a class="store store--android" href={stores.android} data-store="android">
+	<a class="store store--android" href={androidHref} data-store="android">
+		{stores.android.open ? (
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.8v18.4c0 .5.5.8.9.6L21 12.6c.4-.2.4-.9 0-1.1L4.9 2.2c-.4-.2-.9.1-.9.6Z" /></svg>
+		) : (
+		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.6l3.3-3.3 1.4 1.4L12 16.4l-5.7-5.7 1.4-1.4 3.3 3.3V3ZM5 19h14v2H5v-2Z" /></svg>
+		)}
+		{stores.android.open ? (
 		<span><small>{copy.android}</small>Google Play</span>
+		) : (
+		<span><small>{copy.beta}</small>{copy.downloadAndroid}</span>
+		)}
 	</a>
-	{iosLive ? (
-	<a class="store store--ios" href={stores.ios} data-store="ios">
+	<a class:list={["store store--ios", { "store--notify": !stores.ios.open }]} href={iosHref} data-store="ios">
 		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3ZM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" /></svg>
+		{stores.ios.open ? (
 		<span><small>{copy.ios}</small>{copy.appStore}</span>
+		) : (
+		<span><small>{copy.iosSoon}</small>{copy.notify}</span>
+		)}
 	</a>
-	) : (
-	<span class="store store--ios store--soon" data-store="ios">
-		<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.5 1.3 0 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.2 3-2.5.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.3ZM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z" /></svg>
-		<span><small>{copy.soon}</small>{copy.appStore}</span>
-	</span>
-	)}
 </div>
 
 <style>
@@ -44,7 +77,7 @@ const copy = {
 		gap: 0.75rem;
 	}
 
-	:global(html[data-os="ios"]) .store--ios:not(.store--soon) {
+	:global(html[data-os="ios"]) .store--ios {
 		order: -1;
 	}
 
@@ -73,11 +106,9 @@ const copy = {
 		transition-duration: 200ms;
 	}
 
-	/* Not out yet: plain, not clickable, never first. */
-	.store--soon {
+	/* Not out yet: a quieter button, last unless the visitor has an iPhone. */
+	.store--notify {
 		order: 1;
-		cursor: default;
-		opacity: 0.55;
 	}
 
 	.store svg {
@@ -114,6 +145,21 @@ const copy = {
 
 	.stores--light a.store:hover {
 		background: var(--color-petrol-800);
+	}
+
+	/* "Préviens-moi" never looks like a download. */
+	.stores--dark .store--notify,
+	.stores--dark a.store--notify:hover {
+		background: transparent;
+		color: #fff;
+		box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+	}
+
+	.stores--light .store--notify,
+	.stores--light a.store--notify:hover {
+		background: transparent;
+		color: var(--color-petrol-900);
+		box-shadow: inset 0 0 0 1.5px var(--color-petrol-900);
 	}
 
 	@media (max-width: 26rem) {
