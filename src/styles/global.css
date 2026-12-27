@@ -189,3 +189,11 @@ p {
 .link:hover {
   text-decoration-color: currentColor;
 }
+
+/* A link inside a sentence, tall enough for a thumb (40px) without
+   changing the line height around it. */
+.tap {
+  display: inline-block;
+  padding-block: 0.7rem;
+  margin-block: -0.7rem;
+}

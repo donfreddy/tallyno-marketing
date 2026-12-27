@@ -2,7 +2,7 @@
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
 import BrandIcon from "./BrandIcon.astro";
-import { site, social } from "../config";
+import { contactByWhatsApp, contactUrl, site, social } from "../config";
 import { langNames, otherLang, path, type Lang, type Route } from "../i18n";
 
 interface Props {
@@ -20,6 +20,9 @@ const copy = {
 		home: "Tallyno, accueil",
 		desc: "Ta tontine et tes dépenses partagées, dans un seul registre. L'argent reste entre vous.",
 		question: "Une question ?",
+		whatsapp: "Écris-nous sur WhatsApp",
+		message: "Bonjour ! J'ai une question sur Tallyno.",
+		subject: "Une question sur Tallyno",
 		on: (network: string) => `Tallyno sur ${network}`,
 		studio: ["Un produit ", ", Douala."],
 		columns: [
@@ -49,6 +52,9 @@ const copy = {
 		home: "Tallyno, home",
 		desc: "Your njangi and your shared expenses, in one register. The money stays between you.",
 		question: "Questions?",
+		whatsapp: "Write to us on WhatsApp",
+		message: "Hello! I have a question about Tallyno.",
+		subject: "A question about Tallyno",
 		on: (network: string) => `Tallyno on ${network}`,
 		studio: ["A ", " product, Douala."],
 		columns: [
@@ -86,9 +92,30 @@ const copy = {
 			<p class="footer__desc">{copy.desc}</p>
 
 			<!-- The one public address: a money product shows how to reach it. -->
+			<!-- WhatsApp first once there is a number, the email second. -->
 			<p class="footer__contact">
-				{copy.question} <a href={`mailto:${site.email}`} data-track="contact_click" data-pos="footer">{site.email}</a>
+				{copy.question}{" "}
+				{
+					contactByWhatsApp ? (
+						<a href={contactUrl(copy.message, copy.subject)} data-track="contact_click" data-pos="footer" data-target="whatsapp">
+							{copy.whatsapp}
+						</a>
+					) : (
+						<a href={`mailto:${site.email}`} data-track="contact_click" data-pos="footer" data-target="email">
+							{site.email}
+						</a>
+					)
+				}
 			</p>
+			{
+				contactByWhatsApp && (
+					<p class="footer__contact">
+						<a href={`mailto:${site.email}`} data-track="contact_click" data-pos="footer" data-target="email">
+							{site.email}
+						</a>
+					</p>
+				)
+			}
 
 			<ul class="footer__social">
 				{
@@ -221,6 +248,15 @@ const copy = {
 		text-underline-offset: 4px;
 	}
 
+	/* 40px for a thumb, the line height unchanged. */
+	.footer__contact a,
+	.footer__studio a,
+	.footer__col a {
+		display: inline-block;
+		padding-block: 0.7rem;
+		margin-block: -0.7rem;
+	}
+
 	.footer__contact a:hover,
 	.footer__studio a:hover,
 	.footer__col a:hover {
@@ -242,8 +278,8 @@ const copy = {
 	.footer__social a {
 		display: grid;
 		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
+		width: 2.5rem;
+		height: 2.5rem;
 		border-radius: 0.6rem;
 		color: var(--color-petrol-200);
 		box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 16%, transparent);
@@ -271,7 +307,8 @@ const copy = {
 
 	.footer__col ul {
 		display: grid;
-		gap: 0.6rem;
+		/* Room for the tall tap areas below without overlapping. */
+		gap: 1.4rem;
 	}
 
 	.footer__base {
@@ -300,6 +337,10 @@ const copy = {
 		align-items: center;
 		gap: 0.5rem;
 		color: var(--color-petrol-100);
+	}
+
+	.footer__lang {
+		min-height: 2.5rem;
 	}
 
 	.footer__lang:hover {

@@ -81,7 +81,7 @@ const structuredData = {
 <Layout title={copy.title} description={copy.description} lang={lang} route="home">
 	<script type="application/ld+json" slot="head" set:html={JSON.stringify(structuredData)} />
 	<a class="skip-link" href="#contenu">{copy.skip}</a>
-	<SiteHeader lang={lang} />
+	<SiteHeader lang={lang} route="home" />
 	<main id="contenu">
 		<Hero lang={lang} />
 		<BeforeAfter lang={lang} />

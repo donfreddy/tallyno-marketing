@@ -94,11 +94,20 @@ const stepScreens = [screens.create, screens.round, screens.members];
 		list-style: none;
 	}
 
+	/* Phones: the words, then the screen wide enough to read its amounts
+	   and names. */
 	.step {
 		display: grid;
-		grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
 		gap: 1.5rem;
-		align-items: center;
+	}
+
+	.step__text {
+		order: -1;
+	}
+
+	.step__screen {
+		justify-self: center;
+		width: min(100%, 18rem);
 	}
 
 	.step__num {
@@ -134,7 +143,6 @@ const stepScreens = [screens.create, screens.round, screens.members];
 
 		/* Three phones on one line, the words under each: a storyboard. */
 		.step {
-			grid-template-columns: 1fr;
 			align-items: start;
 			/* The li is stretched to the tallest step; without this the spare
 			   height is shared between the rows and the badges drift. */
@@ -142,7 +150,13 @@ const stepScreens = [screens.create, screens.round, screens.members];
 			gap: 1.75rem;
 		}
 
+		.step__text {
+			order: 0;
+		}
+
 		.step__screen {
+			justify-self: start;
+			width: auto;
 			max-width: 16rem;
 		}
 

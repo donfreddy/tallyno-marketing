@@ -1,13 +1,16 @@
 ---
 import Logo from "./Logo.astro";
 import Icon from "./Icon.astro";
-import { path, type Lang } from "../i18n";
+import { langNames, otherLang, path, type Lang, type Route } from "../i18n";
 
 interface Props {
 	lang?: Lang;
+	/** The page in the other language for the switch; the home page when it has none (404). */
+	route?: Route;
 }
 
-const { lang = "fr" } = Astro.props;
+const { lang = "fr", route = "home" } = Astro.props;
+const other = otherLang(lang);
 const home = path("home", lang);
 
 const copy = {
@@ -24,6 +27,7 @@ const copy = {
 		menuCta: "Télécharger l'app",
 		open: "Ouvrir le menu",
 		close: "Fermer le menu",
+		switchLabel: "Read this page in English",
 	},
 	en: {
 		links: [
@@ -38,6 +42,7 @@ const copy = {
 		menuCta: "Download the app",
 		open: "Open the menu",
 		close: "Close the menu",
+		switchLabel: "Lire cette page en français",
 	},
 }[lang];
 
@@ -88,7 +93,24 @@ const download = path("download", lang);
 				))
 			}
 		</ul>
-		<a class="menu__cta" href={download} data-track="cta_click" data-pos="menu" data-target="download" style={`--i: ${copy.links.length}`}>{copy.menuCta}</a>
+		<!-- A phone set to English lands on /en/: the way back is here, not
+		     13 screens down in the footer. The footer script keeps the choice. -->
+		<a
+			class="menu__lang"
+			href={path(route, other)}
+			hreflang={other}
+			lang={other}
+			title={copy.switchLabel}
+			data-lang-switch={other}
+			data-track="lang_switch"
+			data-pos="menu"
+			data-target={other}
+			style={`--i: ${copy.links.length}`}
+		>
+			<Icon name="globe" size={18} />
+			{langNames[other]}
+		</a>
+		<a class="menu__cta" href={download} data-track="cta_click" data-pos="menu" data-target="download" style={`--i: ${copy.links.length + 1}`}>{copy.menuCta}</a>
 	</nav>
 </div>
 
@@ -289,6 +311,18 @@ const download = path("download", lang);
 		text-decoration: none;
 	}
 
+	.menu__lang {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		align-self: flex-start;
+		min-height: 3rem;
+		margin-top: 1rem;
+		color: color-mix(in srgb, #fff 82%, transparent);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
 	.menu__cta {
 		margin-top: auto;
 		padding: 1rem;
@@ -302,6 +336,7 @@ const download = path("download", lang);
 
 	/* Links arrive in reading order, 60ms apart. */
 	.menu li,
+	.menu__lang,
 	.menu__cta {
 		opacity: 0;
 		transform: translateY(0.75rem);
@@ -311,6 +346,7 @@ const download = path("download", lang);
 	}
 
 	.menu.is-open li,
+	.menu.is-open .menu__lang,
 	.menu.is-open .menu__cta {
 		opacity: 1;
 		transform: none;
@@ -323,6 +359,7 @@ const download = path("download", lang);
 
 	@media (prefers-reduced-motion: reduce) {
 		.menu li,
+		.menu__lang,
 		.menu__cta {
 			transform: none;
 		}

@@ -60,6 +60,9 @@ export const support = {
   whatsapp: "",
 } as const;
 
+/** True once a support number is set: contacts then go by WhatsApp. */
+export const contactByWhatsApp = support.whatsapp !== "";
+
 /** A message to the team, prefilled: WhatsApp when a number is set. */
 export function contactUrl(message: string, subject: string): string {
   if (support.whatsapp) {
