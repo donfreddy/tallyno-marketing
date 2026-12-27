@@ -22,7 +22,7 @@ const { screen, lang = "fr", eager = false, title } = Astro.props;
 		</div>
 		{title && <p class="phone__title" aria-hidden="true">{title}</p>}
 		<img
-			src={screen.src}
+			src={screen.src[lang]}
 			width={screen.width}
 			height={screen.height}
 			alt={screen.alt[lang]}

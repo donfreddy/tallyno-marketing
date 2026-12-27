@@ -1,0 +1,91 @@
+---
+import { testimonials } from "../data/testimonials";
+import type { Lang } from "../i18n";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "fr" } = Astro.props;
+
+const copy = {
+	fr: { title: "Ils tiennent déjà leur tontine avec Tallyno." },
+	en: { title: "They already run their njangi with Tallyno." },
+}[lang];
+---
+
+{
+	testimonials.length > 0 && (
+		<section class="section voices" aria-labelledby="voices-title">
+			<div class="frame">
+				<h2 id="voices-title" class="section-title reveal">
+					{copy.title}
+				</h2>
+				<ul class="voices__list">
+					{testimonials.map((item, index) => (
+						<li class="reveal" style={`--reveal-delay: ${index * 80}ms`}>
+							<figure>
+								<blockquote lang={item.lang}>
+									<p>{item.quote}</p>
+								</blockquote>
+								<figcaption>
+									<strong>{item.name}</strong>
+									<span>{item.role[lang]}</span>
+								</figcaption>
+							</figure>
+						</li>
+					))}
+				</ul>
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.voices__list {
+		display: grid;
+		gap: 1.25rem;
+		margin: 2.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	@media (min-width: 52rem) {
+		.voices__list {
+			grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		}
+	}
+
+	figure {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+		height: 100%;
+		margin: 0;
+		padding: 1.5rem;
+		border-radius: 1.25rem;
+		border: 1px solid var(--color-line);
+		background: var(--color-petrol-50);
+	}
+
+	blockquote {
+		margin: 0;
+		font-size: var(--fs-lg);
+		color: var(--color-ink);
+	}
+
+	blockquote p {
+		margin: 0;
+	}
+
+	figcaption {
+		display: grid;
+		gap: 0.15rem;
+		margin-top: auto;
+		font-size: var(--fs-sm);
+	}
+
+	figcaption span {
+		color: var(--color-ink-2);
+	}
+</style>
