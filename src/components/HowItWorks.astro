@@ -154,9 +154,11 @@ const stepScreens = [screens.create, screens.round, screens.members];
 			order: 0;
 		}
 
+		/* A set width: the phone has no width of its own, so "auto" would
+		   shrink it to nothing next to justify-self: start. */
 		.step__screen {
 			justify-self: start;
-			width: auto;
+			width: 100%;
 			max-width: 16rem;
 		}
 
