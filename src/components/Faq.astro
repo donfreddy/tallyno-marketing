@@ -1,5 +1,5 @@
 ---
-import { site } from "../config";
+import { contactByWhatsApp, contactUrl, site, stores } from "../config";
 import { path, type Lang } from "../i18n";
 
 interface Props {
@@ -8,6 +8,28 @@ interface Props {
 
 const { lang = "fr" } = Astro.props;
 
+/** French "?" never alone on a line: a no-break space before it. */
+const keepTogether = (text: string) => text.replace(/ ([?!:;])/g, "\u00a0$1");
+
+/** An answer may end on one link: where to go to do what it says. */
+interface Faq {
+	q: string;
+	a: string;
+	link?: { label: string; href: string; track: Record<string, string> };
+}
+
+const download = path("download", lang);
+const installLink = (label: string) => ({
+	label,
+	href: download,
+	track: { "data-track": "cta_click", "data-pos": "faq", "data-target": "download" },
+});
+const notifyLink = (label: string, message: string, subject: string) => ({
+	label,
+	href: contactUrl(message, subject),
+	track: { "data-track": "store_click", "data-pos": "faq", "data-target": "notify" },
+});
+
 const copy = {
 	fr: {
 		title: "Tes questions.",
@@ -15,6 +37,26 @@ const copy = {
 			{
 				q: "Tallyno garde-t-il mon argent ?",
 				a: "Non, jamais. Tu paies la personne qui reçoit, ou ton trésorier, avec ton Mobile Money habituel. Tallyno enregistre le paiement, rien d'autre.",
+			},
+			{
+				q: "Comment j'installe Tallyno ?",
+				a: stores.android.open
+					? "Sur Android, depuis Google Play : cherche Tallyno, ou touche « Télécharger »."
+					: "Sur Android, la page de téléchargement te donne l'appli et trois étapes pour l'installer, une minute. Tallyno arrive bientôt sur Google Play.",
+				link: installLink("Télécharger Tallyno"),
+			},
+			{
+				q: "Et sur iPhone ?",
+				...(stores.ios.open
+					? { a: "Tallyno est sur l'App Store : cherche Tallyno." }
+					: {
+							a: "Pas encore : la version iPhone arrive. Laisse-nous un mot, on te prévient dès qu'elle est prête.",
+							link: notifyLink(
+								"Préviens-moi",
+								"Bonjour ! Préviens-moi quand Tallyno arrive sur iPhone.",
+								"Tallyno sur iPhone",
+							),
+						}),
 			},
 			{
 				q: "Comment je paie ma part ?",
@@ -39,12 +81,24 @@ const copy = {
 				a: "Oui. Faire tourner ta tontine et partager tes dépenses est gratuit, sans limite de membres.",
 			},
 			{
+				q: "Et si je change de téléphone ?",
+				a: "Ton compte est lié à ton numéro. Tu réinstalles, tu te connectes, tout est là.",
+			},
+			{
+				q: "Ça marche sans connexion ?",
+				a: "Oui pour consulter et pour noter : l'appli envoie dès que le réseau revient.",
+			},
+			{
 				q: "Quelles données collectez-vous ?",
 				a: "Ton numéro, ton nom tel que tes groupes le voient, et les données de tes groupes. Aucune donnée bancaire.",
 			},
-		],
+		] satisfies Faq[],
+		who: "Qui est derrière Tallyno ?",
+		whoText: "Tallyno est conçu et développé à Douala par",
 		more: "Une autre question ?",
-		write: "Écris-nous",
+		write: contactByWhatsApp ? "Écris-nous sur WhatsApp" : "Écris-nous",
+		message: "Bonjour ! J'ai une question sur Tallyno.",
+		subject: "Une question sur Tallyno",
 		or: ", ou lis notre",
 		privacy: "politique de confidentialité",
 	},
@@ -54,6 +108,26 @@ const copy = {
 			{
 				q: "Does Tallyno hold my money?",
 				a: "No, never. You pay the person receiving, or your treasurer, with your usual Mobile Money. Tallyno records the payment, nothing else.",
+			},
+			{
+				q: "How do I install Tallyno?",
+				a: stores.android.open
+					? "On Android, from Google Play: search for Tallyno, or tap \u201cDownload\u201d."
+					: "On Android, the download page gives you the app and three steps to install it, one minute. Tallyno is coming soon to Google Play.",
+				link: installLink("Download Tallyno"),
+			},
+			{
+				q: "What about iPhone?",
+				...(stores.ios.open
+					? { a: "Tallyno is on the App Store: search for Tallyno." }
+					: {
+							a: "Not yet: the iPhone version is on its way. Leave us a word and we will tell you as soon as it is ready.",
+							link: notifyLink(
+								"Let me know",
+								"Hello! Let me know when Tallyno comes to iPhone.",
+								"Tallyno on iPhone",
+							),
+						}),
 			},
 			{
 				q: "How do I pay my share?",
@@ -76,12 +150,24 @@ const copy = {
 				a: "Yes. Running your njangi and sharing your expenses is free, with no member limit.",
 			},
 			{
+				q: "What if I change phones?",
+				a: "Your account is tied to your number. Reinstall, sign in, and everything is there.",
+			},
+			{
+				q: "Does it work without a connection?",
+				a: "Yes, to look things up and to record them: the app sends everything as soon as the network is back.",
+			},
+			{
 				q: "What data do you collect?",
 				a: "Your phone number, your name as your groups see it, and your groups' data. No banking data.",
 			},
-		],
+		] satisfies Faq[],
+		who: "Who is behind Tallyno?",
+		whoText: "Tallyno is designed and built in Douala by",
 		more: "Another question?",
-		write: "Write to us",
+		write: contactByWhatsApp ? "Write to us on WhatsApp" : "Write to us",
+		message: "Hello! I have a question about Tallyno.",
+		subject: "A question about Tallyno",
 		or: ", or read our",
 		privacy: "privacy policy",
 	},
@@ -94,17 +180,40 @@ const copy = {
 
 		<div class="faq__list reveal">
 			{
-				copy.faqs.map((faq) => (
+				copy.faqs.map((faq: Faq) => (
 					<details>
-						<summary>{faq.q}</summary>
+						<summary>{keepTogether(faq.q)}</summary>
 						<p>{faq.a}</p>
+						{faq.link && (
+							<p>
+								<a class="link tap" href={faq.link.href} {...faq.link.track}>
+									{faq.link.label}
+								</a>
+							</p>
+						)}
 					</details>
 				))
 			}
-			<p class="faq__more">
-				{copy.more} <a class="link" href={`mailto:${site.email}`}>{copy.write}</a>{copy.or}{" "}
-				<a class="link" href={path("privacy", lang)}>{copy.privacy}</a>.
-			</p>
+
+			<!-- A money product shows who makes it and how to reach them. -->
+			<div class="faq__who">
+				<h3>{keepTogether(copy.who)}</h3>
+				<p>
+					{copy.whoText}{" "}
+					<a class="link tap" href={site.studio.url} target="_blank" rel="noopener">{site.studio.name}</a>.
+				</p>
+				<p>
+					{copy.more}{" "}
+					<a
+						class="link tap"
+						href={contactUrl(copy.message, copy.subject)}
+						data-track="contact_click"
+						data-pos="faq"
+						data-target={contactByWhatsApp ? "whatsapp" : "email"}>{copy.write}</a
+					>{copy.or}{" "}
+					<a class="link tap" href={path("privacy", lang)}>{copy.privacy}</a>.
+				</p>
+			</div>
 		</div>
 	</div>
 </section>
@@ -171,9 +280,30 @@ const copy = {
 		color: var(--color-ink-2);
 	}
 
-	.faq__more {
-		margin: 1.5rem 0 0;
+	details p + p {
+		margin-top: -0.5rem;
+	}
+
+	.faq__who {
+		margin-top: 2rem;
+		padding: 1.25rem 1.25rem 1.4rem;
+		border-radius: 1rem;
+		background: var(--color-petrol-50);
 		color: var(--color-ink-2);
+	}
+
+	.faq__who h3 {
+		margin: 0 0 0.5rem;
+		font-size: var(--fs-lg);
+		color: var(--color-ink);
+	}
+
+	.faq__who p {
+		margin: 0;
+	}
+
+	.faq__who p + p {
+		margin-top: 0.75rem;
 	}
 
 	@media (min-width: 56rem) {
