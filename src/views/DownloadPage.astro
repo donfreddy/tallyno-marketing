@@ -21,13 +21,15 @@ const copy = {
 		heading: stores.android.open ? "Installe Tallyno" : "Installe Tallyno sur ton Android",
 		text: stores.android.open
 			? "Choisis ta boutique. Sur ordinateur, scanne le code avec ton téléphone."
-			: "Tallyno arrive bientôt sur Google Play. En attendant, télécharge l'appli ici : trois étapes, une minute.",
+			: "Tallyno arrive bientôt sur Google Play. En attendant, télécharge l'appli ici : quatre étapes, une minute.",
 		stepsLabel: "Comment l'installer",
 		steps: [
 			"Touche « Télécharger ».",
+			"Google Drive s'ouvre et dit « Aucun aperçu disponible » : c'est normal. Touche encore « Télécharger », sans te connecter.",
 			"Ouvre le fichier.",
 			"Si ton téléphone demande une autorisation, accepte : l'appli vient de nous.",
 		],
+		size: `Le fichier fait environ ${stores.androidApkSizeMb} Mo : en Wi-Fi si tu peux.`,
 		help: "Un souci ?",
 		helpLink: "Écris-nous, on t'aide.",
 		helpWhatsApp: "Écris-nous sur WhatsApp, on t'aide.",
@@ -45,13 +47,15 @@ const copy = {
 		heading: stores.android.open ? "Install Tallyno" : "Install Tallyno on your Android",
 		text: stores.android.open
 			? "Pick your store. On a computer, scan the code with your phone."
-			: "Tallyno is coming soon to Google Play. Until then, download the app here: three steps, one minute.",
+			: "Tallyno is coming soon to Google Play. Until then, download the app here: four steps, one minute.",
 		stepsLabel: "How to install it",
 		steps: [
 			"Tap \u201cDownload\u201d.",
+			"Google Drive opens and says \u201cNo preview available\u201d: that is normal. Tap \u201cDownload\u201d again, no need to sign in.",
 			"Open the file.",
 			"If your phone asks for permission, allow it: the app comes from us.",
 		],
+		size: `The file is about ${stores.androidApkSizeMb} MB: use Wi-Fi if you can.`,
 		help: "Stuck?",
 		helpLink: "Write to us, we will help.",
 		helpWhatsApp: "Write to us on WhatsApp, we will help.",
@@ -92,6 +96,7 @@ const redirect = { android: stores.android.open ? stores.android.url : null, ios
 				))}
 			</ol>
 			)}
+			{!stores.android.open && <p class="get__size">{copy.size}</p>}
 			<p class="get__help">{copy.help} <a href={helpHref} data-track="contact_click" data-pos="download">{helpText}</a></p>
 			<div class="get__qr">
 				<QrCode label={copy.qr} lang={lang} />
@@ -182,7 +187,17 @@ const redirect = { android: stores.android.open ? stores.android.url : null, ios
 		font-weight: 600;
 	}
 
+	.get__size {
+		font-size: 0.9rem;
+		color: var(--color-petrol-200);
+	}
+
+	/* A finger-sized target, not a line of text. */
 	.get__back {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
+		padding: 0 1rem;
 		color: var(--color-petrol-200);
 		font-size: 0.95rem;
 	}

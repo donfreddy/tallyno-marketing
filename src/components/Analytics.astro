@@ -11,17 +11,20 @@
  * (vercel.json turns /wa and /recap into it) and is sent as utm_source.
  * Invite tokens never leave the page: /join/<token> is sent as /join/.
  */
+import { JOIN_TOKEN_PATTERN as joinPattern } from "../lib/analytics";
+
+// A production build without the key stops in astro.config.mjs.
 const key = import.meta.env.PUBLIC_POSTHOG_KEY ?? "";
 const host = (import.meta.env.PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com").replace(/\/+$/, "");
 ---
 
 {
 	key && (
-		<script is:inline define:vars={{ key, host }}>
+		<script is:inline define:vars={{ key, host, joinPattern }}>
 			(function () {
 				if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
 				var id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2);
-				var path = location.pathname.replace(/^(\/(?:en\/)?join\/).+$/, "$1");
+				var path = location.pathname.replace(new RegExp(joinPattern), "$1");
 				var query = new URLSearchParams(location.search);
 				var via = (query.get("via") || query.get("utm_source") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24);
 				var referrer = "$direct";
