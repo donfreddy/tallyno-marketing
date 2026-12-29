@@ -5,8 +5,8 @@ import type { Lang } from "../i18n";
  * tallyno-mobile (test/goldens/goldens/<name>/light_360.png for French,
  * en_light_360.png for English), cropped to 720x1400 from the top and saved
  * as WebP under /screens/ and /screens/en/. Re-render them there when a
- * screen changes. The English create screen is cut at 1380 and padded white,
- * so the link under the time card is not shown half cut.
+ * screen changes. The goldens run on a fixed day (2026-11-14), so the dates
+ * they show stay the same from one render to the next.
  */
 export interface Screen {
   src: Record<Lang, string>;
