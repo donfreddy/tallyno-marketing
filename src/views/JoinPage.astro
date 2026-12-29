@@ -74,17 +74,25 @@ const copy = {
 	ogImageAlt={copy.ogAlt}
 	noindex
 >
-	<main class="join" data-state="invite">
+	<main
+		class="join"
+		data-state="invite"
+		data-named={copy.named}
+		data-anonymous={copy.anonymous}
+		data-copied={copy.copied}
+		data-download={path("download", lang)}
+	>
 		<div class="join__card">
 			<a href={home} aria-label={copy.home}><Logo tone="light" size={34} /></a>
 
 			<div class="join__invite">
 				<h1 id="join-heading">{copy.heading}</h1>
 				<p>{copy.text}</p>
-				<a class="join__open" id="join-open" href={path("download", lang)} data-track="open_app_click" data-pos="join">{copy.open}</a>
+				<!-- Android only: opens the app, or the download page without it. -->
+				<a class="join__open" id="join-open" href={path("download", lang)} data-track="open_app_click" data-pos="join" hidden>{copy.open}</a>
+				<StoreButtons tone="dark" lang={lang} position="join" />
 				<p class="join__later">{copy.later}</p>
 				<button class="join__copy" id="join-copy" type="button" data-track="copy_click" data-pos="join" hidden>{copy.copy}</button>
-				<StoreButtons tone="dark" lang={lang} position="join" />
 			</div>
 
 			<div class="join__dead">
@@ -101,68 +109,66 @@ const copy = {
 		</div>
 	</main>
 
-	<script is:inline define:vars={{ named: copy.named, anonymous: copy.anonymous, copied: copy.copied }}>
-		(function () {
-			// /join/<token>/ (or /en/join/<token>/): the API issues UUIDs, anything else is a broken link.
-			var match = location.pathname.match(/^\/(?:en\/)?join\/([A-Za-z0-9-]{8,})\/?$/);
-			var main = document.querySelector(".join");
-			if (!match) {
-				main.dataset.state = "broken";
-				return;
+	<script>
+		import { androidJoinUrl, inviteToken, isAndroid } from "../lib/open-app";
+
+		const main = document.querySelector<HTMLElement>(".join")!;
+		const { named = "", anonymous = "", copied = "", download = "/telecharger/" } = main.dataset;
+		const token = inviteToken(location.pathname);
+		if (!token) {
+			main.dataset.state = "broken";
+		} else {
+			// Only Android can try the app and fall back to the download page in
+			// one tap. Elsewhere a tallyno:// link does nothing without the app:
+			// the download buttons come first instead.
+			if (isAndroid(navigator.userAgent)) {
+				const open = document.getElementById("join-open") as HTMLAnchorElement;
+				open.href = androidJoinUrl(token, new URL(download, location.origin).href);
+				open.hidden = false;
 			}
-			var token = match[1];
-			document.getElementById("join-open").href = "tallyno://join/" + encodeURIComponent(token);
 
 			// "Or copy it": the address the app recognises, whatever the page's language.
-			var copy = document.getElementById("join-copy");
+			const copyButton = document.getElementById("join-copy") as HTMLButtonElement;
 			if (navigator.clipboard && window.isSecureContext) {
-				copy.hidden = false;
-				copy.addEventListener("click", function () {
-					navigator.clipboard.writeText("https://tallyno.com/join/" + token).then(function () {
-						copy.textContent = copied;
+				copyButton.hidden = false;
+				copyButton.addEventListener("click", () => {
+					navigator.clipboard.writeText(`https://tallyno.com/join/${token}`).then(() => {
+						copyButton.textContent = copied;
 					});
 				});
 			}
 
 			// Who invites, and the group. Only an answer of the API itself says
 			// the link is dead: a proxy or network failure keeps the generic text.
-			var controller = window.AbortController ? new AbortController() : null;
-			var timer = setTimeout(function () {
-				if (controller) controller.abort();
-			}, 6000);
-			fetch("/invite-preview/" + encodeURIComponent(token), {
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 6000);
+			fetch(`/invite-preview/${encodeURIComponent(token)}`, {
 				headers: { Accept: "application/json" },
-				signal: controller ? controller.signal : undefined,
+				signal: controller.signal,
 			})
-				.then(function (res) {
-					return res.json().then(
-						function (body) {
-							return { status: res.status, body: body };
-						},
-						function () {
-							return null;
-						},
-					);
-				})
-				.then(function (answer) {
+				.then((res) =>
+					res.json().then(
+						(body) => ({ status: res.status, body }),
+						() => null,
+					),
+				)
+				.then((answer) => {
 					clearTimeout(timer);
 					if (!answer || !answer.body) return;
 					if (answer.status === 404 && answer.body.status === "error") {
 						main.dataset.state = "dead";
 						return;
 					}
-					var data = answer.status === 200 && answer.body.status === "success" ? answer.body.data : null;
-					var group = data && typeof data.group_name === "string" ? data.group_name.trim() : "";
+					const data = answer.status === 200 && answer.body.status === "success" ? answer.body.data : null;
+					const group = data && typeof data.group_name === "string" ? data.group_name.trim() : "";
 					if (!group) return;
-					var inviter = typeof data.inviter_name === "string" ? data.inviter_name.trim().split(/\s+/)[0] : "";
-					document.getElementById("join-heading").textContent = (inviter ? named : anonymous)
+					const inviter = typeof data.inviter_name === "string" ? data.inviter_name.trim().split(/\s+/)[0] : "";
+					document.getElementById("join-heading")!.textContent = (inviter ? named : anonymous)
 						.replace("{name}", inviter)
 						.replace("{group}", group);
 				})
-				.catch(function () {
-					clearTimeout(timer);
-				});
-		})();
+				.catch(() => clearTimeout(timer));
+		}
 	</script>
 </Layout>
 
@@ -218,6 +224,10 @@ const copy = {
 
 	.join__open:hover {
 		background: var(--color-petrol-50);
+	}
+
+	.join__open[hidden] {
+		display: none;
 	}
 
 	.join__later {

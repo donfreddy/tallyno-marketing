@@ -3,6 +3,14 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { site } from "./src/config.ts";
+import { missingAnalyticsKey } from "./src/lib/analytics.ts";
+
+// A production deploy without the PostHog key would count nothing, silently.
+const analyticsProblem = missingAnalyticsKey({
+  key: process.env.PUBLIC_POSTHOG_KEY,
+  vercelEnv: process.env.VERCEL_ENV,
+});
+if (analyticsProblem) throw new Error(analyticsProblem);
 
 // https://astro.build/config
 export default defineConfig({

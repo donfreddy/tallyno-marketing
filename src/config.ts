@@ -4,11 +4,11 @@
  * Placeholders to replace before going live:
  * - `stores.ios.url`: the App Store id once the app is published.
  * - `support.whatsapp`: the support number, once there is one.
- * - `public/.well-known/assetlinks.json`: holds the upload key (release builds
- *   for testers) and Freddy's debug key (local `flutter run`). At the first
- *   Play Console upload, add the Play app signing key (App integrity, App
- *   signing), or store installs open invite links in the browser; remove the
- *   debug key before launch.
+ * - `public/.well-known/assetlinks.json`: holds the upload key only (release
+ *   builds for testers). A debug build (`flutter run`) opens invite links in
+ *   the browser. At the first Play Console upload, add the Play app signing
+ *   key (App integrity, App signing), or store installs open invite links in
+ *   the browser.
  */
 export const site = {
   name: "Tallyno",
@@ -49,6 +49,11 @@ export const stores = {
    */
   androidApk:
     "https://drive.google.com/file/d/13aQhDkKmRJJ0R-8DM4q0fPEE2m6khs42/view?usp=sharing",
+  /**
+   * Size of that file in MB, rounded up, said on the download page: most
+   * visitors are on mobile data. Update it with each file put in Drive.
+   */
+  androidApkSizeMb: 72,
 } as const;
 
 /**
@@ -72,8 +77,16 @@ export function contactUrl(message: string, subject: string): string {
   return `mailto:${site.email}?${query}`;
 }
 
+/** Where the Android button goes: Google Play once open, the file until then. */
+export function androidDownloadFor(store: {
+  android: { open: boolean; url: string };
+  androidApk: string;
+}): string {
+  return store.android.open ? store.android.url : store.androidApk;
+}
+
 /** Where the Android button goes on the download page itself. */
-export const androidDownload = stores.android.open ? stores.android.url : stores.androidApk;
+export const androidDownload = androidDownloadFor(stores);
 
 /**
  * Mirrors tallyno-api/src/config/pricing.config.ts and tallyno-api/PRICING.md.
