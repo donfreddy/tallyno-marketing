@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+	WhatsApp status 2 of 3: the proof (9:16). The phone shows the real round
+	screen (screens/round.png); the bubble is the summary the API writes for
+	that round (tallyno-api round-summary.text.ts), without the Mobile Money
+	numbers. Amounts use a narrow no-break space, as WhatsApp shows them.
+	Regenerate with: pnpm social
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="size" content="1080x1920" />
+<link rel="stylesheet" href="base.css" />
+<style>
+	body { width: 1080px; height: 1920px; }
+	.bubble {
+		left: 440px; top: 660px; width: 600px; padding: 30px 34px;
+		background: #fff; border-radius: 28px 6px 28px 28px; color: #18181b;
+		font-size: 24px; line-height: 1.4;
+		box-shadow: 0 30px 70px rgba(0,50,55,.25), 0 0 0 1px rgba(0,50,55,.06);
+	}
+	.bubble small { display: block; margin-bottom: 12px; font-weight: 600; font-size: 22px; color: #037a84; }
+	.bubble b { font-weight: 700; }
+	.bubble em { color: #52525b; }
+</style>
+</head>
+<body class="light">
+	<div class="abs brand" style="left:80px;top:270px"><svg viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#016770"/><g fill="#fff"><path d="M261 197H535A28 28 0 0 1 563 225V826H470A45 45 0 0 1 425 781V306H288A27 27 0 0 1 261 279Z"/><path d="M599 197H735A27 27 0 0 1 762 224V306H599Z"/></g></svg><span>Voici Tallyno</span></div>
+	<h1 class="abs" style="left:80px;top:372px;width:930px;font-weight:700;font-size:66px;line-height:1.1;letter-spacing:-1.2px">Chaque cotisation notée.<br />Un résumé clair pour tous.</h1>
+	<div class="abs phone" style="left:60px;top:560px;width:560px"><div class="screen" style="height:920px"><div class="bar"><span>12:30</span><span class="notch"></span><span>100 %</span></div><img src="screens/round.png" alt=""></div></div>
+	<div class="abs bubble">
+		<small>Partagé dans le groupe WhatsApp</small>
+		🤝 <b>Tontine des Amis</b> • Tour 3<br />
+		Pot de Josiane Atangana • dimanche 17 janvier<br />
+		💰 10&#8239;000 FCFA chacun • 50&#8239;000 sur 80&#8239;000 FCFA reçus<br />
+		<br />
+		✅ <b>Payé (5)</b><br />
+		• Brigitte Ngo Bassa<br />
+		• Christian Nkoulou<br />
+		• Josiane Atangana<br />
+		• Lydie Tchatchoua<br />
+		• Paul Essomba<br />
+		<br />
+		🕓 <b>À confirmer (1)</b><br />
+		• Hervé Kamdem<br />
+		<br />
+		⏳ <b>Pas encore (2)</b><br />
+		• Marcelline Owona<br />
+		• Tante Rose<br />
+		<br />
+		📲 Suivre le tour : app.tallyno.com/s/k3f9a<br />
+		<br />
+		<em>Géré avec Tallyno</em> • tallyno.com/wa
+	</div>
+	<div class="abs" style="left:0;right:0;top:1580px;text-align:center;font-weight:600;font-size:38px;color:#00555c">L'application ne touche jamais à l'argent.</div>
+</body>
+</html>

@@ -12,6 +12,7 @@
     "check": "astro check",
     "astro": "astro",
     "og": "sh og/render.sh",
+    "social": "sh social/render.sh",
     "test": "vitest run"
   },
   "packageManager": "pnpm@10.33.2",
