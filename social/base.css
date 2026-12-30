@@ -1,0 +1,38 @@
+/* Shared by the social/*.html visuals. Fonts come from node_modules, as og/ does. */
+@font-face {
+	font-family: "DM Sans";
+	src: url("../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2") format("woff2");
+	font-weight: 100 1000;
+}
+@font-face {
+	font-family: "Space Grotesk";
+	src: url("../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2") format("woff2");
+	font-weight: 300 700;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { overflow: hidden; }
+body { position: relative; font-family: "DM Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+
+/* Backgrounds */
+.petrol { color: #fff; background: radial-gradient(120% 80% at 85% 10%, #037a84 0%, #016770 45%, #00454b 100%); }
+.light { color: #003237; background: linear-gradient(180deg, #ecfafb 0%, #d7f3f6 100%); }
+
+/* Logo: the mark in a rounded square, then the name */
+.brand { display: flex; align-items: center; gap: 18px; font-family: "Space Grotesk"; font-weight: 700; font-size: 44px; letter-spacing: -0.5px; }
+.brand svg { width: 64px; height: 64px; border-radius: 16px; }
+
+/* Phone frame around the real app screen (screens/round.png) */
+.phone { background: #0e1315; border-radius: 70px; padding: 16px; box-shadow: 0 40px 90px rgba(0, 25, 28, 0.45), 0 0 0 2px rgba(255, 255, 255, 0.08) inset; }
+.screen { border-radius: 56px; overflow: hidden; background: #fff; }
+.screen img { display: block; width: 100%; }
+.bar { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; font-weight: 600; font-size: 24px; color: #18181b; }
+.notch { width: 120px; height: 34px; border-radius: 20px; background: #0e1315; }
+
+/* Ticked list */
+.checks { display: flex; flex-direction: column; gap: 26px; }
+.checks div { display: flex; align-items: center; gap: 22px; font-weight: 600; }
+.checks div::before {
+	content: ""; flex: none; width: 52px; height: 52px; border-radius: 50%;
+	background: #10b981 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 30px no-repeat;
+}
