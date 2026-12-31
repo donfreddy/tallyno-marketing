@@ -1,6 +1,6 @@
 # Social visuals
 
-Images for the beta tester search: one Facebook post and three WhatsApp statuses.
+Images for the social accounts (profile photo, covers) and for the beta tester search (one Facebook post, three WhatsApp statuses). The profile texts that go with them live in the "Kit réseaux Tallyno" page.
 
 | File | Size | Use |
 | --- | --- | --- |
@@ -8,6 +8,10 @@ Images for the beta tester search: one Facebook post and three WhatsApp statuses
 | `whatsapp-statut-1-probleme.html` | 1080 x 1920 | Status 1: the question to the treasurer |
 | `whatsapp-statut-2-preuve.html` | 1080 x 1920 | Status 2: the round screen and the summary it shares |
 | `whatsapp-statut-3-offre.html` | 1080 x 1920 | Status 3: the offer and the call to write |
+| `profil-1080.html` | 1080 x 1080 | Profile photo on every network: the app icon, full square |
+| `couverture-facebook-1640x624.html` | 1640 x 624 | Facebook Page cover, everything in the centre (phones crop the sides) |
+| `couverture-linkedin-1128x191.html` | 1128 x 191 | LinkedIn Page cover, text after the logo |
+| `couverture-linkedin-2256x382.html` | 2256 x 382 | The same, sharper |
 
 Post the three statuses the same day, a few hours apart: WhatsApp shows unseen statuses oldest first, so they read as one story.
 
